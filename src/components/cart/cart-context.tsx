@@ -1,0 +1,118 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { track } from "@/lib/analytics";
+
+export type CartItem = {
+  variantId: string;
+  slug: string;
+  name: string;
+  variantName: string;
+  price: number;
+  image: string;
+  qty: number;
+};
+
+type CartState = {
+  items: CartItem[];
+  count: number;
+  subtotal: number;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  add: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  setQty: (variantId: string, qty: number) => void;
+  /** Kosongkan keranjang (setelah pesanan berhasil dibuat). */
+  clear: () => void;
+};
+
+const STORAGE_KEY = "serravia_cart_v1";
+const CartContext = createContext<CartState | null>(null);
+
+/**
+ * Keranjang sementara disimpan di browser (localStorage).
+ * Saat checkout, harga dan stok dicek ulang di database (storefront_place_order).
+ */
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- memuat state awal dari localStorage setelah hydrate
+      if (raw) setItems(JSON.parse(raw) as CartItem[]);
+    } catch {
+      /* localStorage tidak tersedia: keranjang tetap jalan di memori */
+    }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      /* abaikan */
+    }
+  }, [items, loaded]);
+
+  const add = useCallback((item: Omit<CartItem, "qty">, qty = 1) => {
+    setItems((prev) => {
+      const found = prev.find((i) => i.variantId === item.variantId);
+      if (found) return prev.map((i) => (i === found ? { ...i, qty: i.qty + qty } : i));
+      return [...prev, { ...item, qty }];
+    });
+    setOpen(true);
+    track("add_to_cart", {
+      variant_id: item.variantId,
+      value: item.price * qty,
+      quantity: qty,
+      props: { name: item.name, variant: item.variantName },
+    });
+  }, []);
+
+  const setQty = useCallback((variantId: string, qty: number) => {
+    if (qty < 1) {
+      track("remove_from_cart", { variant_id: variantId });
+    }
+    setItems((prev) =>
+      qty < 1 ? prev.filter((i) => i.variantId !== variantId) : prev.map((i) => (i.variantId === variantId ? { ...i, qty } : i)),
+    );
+  }, []);
+
+  const setDrawerOpen = useCallback(
+    (next: boolean) => {
+      setOpen(next);
+      if (next) {
+        const sub = items.reduce((a, i) => a + i.qty * i.price, 0);
+        track("view_cart", { value: sub });
+      }
+    },
+    [items],
+  );
+
+  const clear = useCallback(() => setItems([]), []);
+
+  const value = useMemo<CartState>(
+    () => ({
+      items,
+      count: items.reduce((a, i) => a + i.qty, 0),
+      subtotal: items.reduce((a, i) => a + i.qty * i.price, 0),
+      open,
+      setOpen: setDrawerOpen,
+      add,
+      setQty,
+      clear,
+    }),
+    [items, open, setDrawerOpen, add, setQty, clear],
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart harus dipakai di dalam <CartProvider>");
+  return ctx;
+}

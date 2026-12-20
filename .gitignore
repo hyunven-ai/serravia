@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env (jangan pernah commit kunci)
+.env
+.env*.local
+
+# misc
+.DS_Store
+npm-debug.log*
+.vercel
+
+# file sementara berisi kunci (ganti nama jadi .env.local)
+env.local.txt
+TAMBAHAN-ENV-SERRAVIA.txt

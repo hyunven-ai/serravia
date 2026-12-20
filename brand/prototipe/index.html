@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serravia — Prototipe Storefront</title>
+<meta name="claude:search" content="Clickable design prototype of a fashion label's online store. Visitors scroll horizontal product rails, open a product with size picker, add to a cart drawer, and try an AI virtual fitting room by uploading a photo. Ivory, espresso and gold editorial look with a knot monogram, like a premium Shopify clothing theme.">
+<link rel="icon" type="image/webp" href="img/favicon-32.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ivory:#F7F5F0;--stone:#EDE9E0;--card:#F2EFE9;--ink:#1C1917;--muted:#6E675F;--gold:#B78E48;--line:rgba(28,25,23,.12);--serif:'Cormorant Garamond',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:clip}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.note{font-size:13px;color:var(--muted)}
+
+/* announcement + header */
+.announce{background:var(--ink);color:#E9E4DA;text-align:center;font-size:13px;padding:9px 16px}
+header{position:sticky;top:0;z-index:30;background:rgba(247,245,240,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hdr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px}
+.nav{display:flex;gap:28px;font-size:14px}
+.nav a{text-decoration:none;color:var(--muted);transition:color .2s}
+.nav a:hover{color:var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand .m{height:40px;width:auto}.brand .w{height:18px;width:auto}
+.tools{display:flex;justify-content:flex-end;gap:6px}
+.icon{width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center;position:relative}
+.icon:hover{background:var(--stone)}
+.icon svg{width:20px;height:20px}
+.count{position:absolute;top:6px;right:4px;background:var(--gold);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+.menu-btn{display:none}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:min(88vh,860px);border-bottom:1px solid var(--line)}
+.hero-copy{display:flex;flex-direction:column;justify-content:center;padding:64px clamp(16px,5vw,80px)}
+.kicker{font-size:13px;color:var(--gold);font-weight:500;margin:0 0 18px}
+h1{font:400 clamp(44px,6.4vw,92px)/1.02 var(--serif);margin:0 0 24px;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--gold)}
+.lead{font-size:17px;color:var(--muted);max-width:30em;margin:0 0 36px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--ivory);font-size:15px;font-weight:500;text-decoration:none;transition:transform .3s var(--ease),background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.hero-media{position:relative;overflow:hidden;background:var(--stone)}
+.hero-media img{width:100%;height:100%;object-fit:cover;animation:zoom 14s var(--ease) both}
+@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.hero-tag{position:absolute;left:24px;bottom:24px;background:rgba(247,245,240,.94);border-radius:14px;padding:14px 18px;display:flex;gap:14px;align-items:center;max-width:320px;box-shadow:0 10px 30px rgba(28,25,23,.12)}
+.hero-tag img{width:52px;height:64px;object-fit:cover;border-radius:8px;animation:none}
+.hero-tag b{display:block;font-weight:500;font-size:14px}
+.hero-tag span{font-size:13px;color:var(--muted)}
+
+/* marquee */
+.marquee{overflow:hidden;border-bottom:1px solid var(--line);background:var(--card)}
+.marquee div{display:flex;gap:48px;padding:16px 0;width:max-content;animation:mq 38s linear infinite;font:italic 400 22px var(--serif);color:var(--muted)}
+.marquee span::after{content:'✦';margin-left:48px;color:var(--gold);font-style:normal;font-size:14px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:clamp(64px,9vw,120px) 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:36px;flex-wrap:wrap}
+h2{font:400 clamp(34px,4.4vw,56px)/1.05 var(--serif);margin:0}
+.sec-head p{margin:8px 0 0;color:var(--muted);max-width:34em}
+.arrows{display:flex;gap:8px}
+.arrow{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center}
+.arrow:hover{border-color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chip{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+
+/* product rail */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(240px,27vw,360px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 20px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.card{position:relative;text-align:left;border:0;background:none;padding:0}
+.ph{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:14px;background:var(--stone)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s var(--ease),transform 1.2s var(--ease)}
+.ph img.alt{opacity:0}
+.card:hover .ph img.alt{opacity:1}
+.card:hover .ph img{transform:scale(1.04)}
+.badges{position:absolute;top:12px;left:12px;display:flex;gap:6px;z-index:2}
+.badge{background:rgba(247,245,240,.94);font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px}
+.badge.ai{background:var(--ink);color:#F2D9A8}
+.quick{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;background:rgba(247,245,240,.96);border-radius:12px;padding:10px;display:flex;gap:6px;justify-content:center;transform:translateY(120%);transition:transform .4s var(--ease)}
+.card:hover .quick,.card:focus-within .quick{transform:none}
+.quick button{width:40px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px}
+.quick button:hover{border-color:var(--ink)}
+.meta{display:flex;justify-content:space-between;gap:12px;padding:14px 4px 0}
+.meta h3{font:500 20px/1.2 var(--serif);margin:0}
+.meta .cat{font-size:13px;color:var(--muted)}
+.price{font-size:15px;white-space:nowrap}
+.price s{color:var(--muted);font-size:13px;margin-right:6px}
+.swatches{display:flex;gap:6px;padding:8px 4px 0}
+.sw{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+
+/* try-on band */
+.tryband{background:var(--ink);color:#EEE8DD;border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+.tryband .copy{padding:clamp(32px,6vw,80px)}
+.tryband h2{color:#F7F5F0}
+.tryband h2 em{color:var(--gold);font-style:italic}
+.tryband p{color:#B9B1A6}
+.steps{list-style:none;padding:0;margin:32px 0;display:grid;gap:18px}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+.steps b{width:44px;height:44px;border-radius:50%;border:1px solid rgba(183,142,72,.6);display:grid;place-items:center;font:500 18px var(--serif);color:var(--gold)}
+.steps strong{display:block;color:#F7F5F0;font-weight:500}
+.steps span{font-size:14px;color:#B9B1A6}
+.compare{position:relative;min-height:520px;background:#2A2522}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .after{clip-path:inset(0 0 0 50%)}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:3}
+.handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#F7F5F0;z-index:2;pointer-events:none}
+.handle::after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#F7F5F0;color:var(--ink);display:grid;place-items:center;font-size:18px}
+.lbl{position:absolute;bottom:18px;z-index:2;font-size:12px;background:rgba(28,25,23,.7);color:#fff;padding:5px 10px;border-radius:999px}
+
+/* pdp */
+.pdp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px}
+.gallery img:first-child{grid-column:1/-1;aspect-ratio:4/5}
+.info{position:sticky;top:96px}
+.info h3{font:400 clamp(32px,3.6vw,46px)/1.08 var(--serif);margin:6px 0 10px}
+.info .price{font-size:20px}
+.opt{margin:26px 0 0}
+.opt-l{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
+.opt-l a{color:var(--muted)}
+.colors,.sizes{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;padding:3px;background:none}
+.colors button[aria-pressed=true]{border-color:var(--ink)}
+.colors i{display:block;width:100%;height:100%;border-radius:50%;border:1px solid var(--line)}
+.sizes button{min-width:56px;height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px}
+.sizes button[aria-pressed=true]{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.sizes button:disabled{color:#B5AEA5;text-decoration:line-through;cursor:not-allowed;background:var(--card)}
+.stock{font-size:14px;margin:14px 0 0;display:flex;align-items:center;gap:8px}
+.stock::before{content:'';width:8px;height:8px;border-radius:50%;background:#5E8C61}
+.buy{display:grid;grid-template-columns:1fr;gap:10px;margin-top:24px}
+.buy .btn{justify-content:center;width:100%}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:'+';color:var(--muted)}
+details[open] summary::after{content:'–'}
+details p{color:var(--muted);margin:10px 0 0;font-size:15px}
+
+/* lookbook */
+.look{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,520px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px}
+.look figure{margin:0;scroll-snap-align:center;position:relative}
+.look img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}
+.look figcaption{position:absolute;left:20px;bottom:20px;right:20px;color:#fff;font:italic 400 28px/1.1 var(--serif);text-shadow:0 2px 18px rgba(0,0,0,.4)}
+.look figcaption small{display:block;font:400 13px var(--sans);font-style:normal;margin-top:6px;opacity:.9}
+
+/* values + footer */
+.values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid var(--line);padding-top:40px}
+.values h4{font:500 22px var(--serif);margin:0 0 6px}
+.values p{margin:0;color:var(--muted);font-size:15px}
+footer{background:var(--ink);color:#B9B1A6;padding:72px 0 32px;margin-top:40px}
+.foot{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:32px}
+.foot img{height:120px;width:auto;margin-bottom:16px}
+.foot h5{color:#F7F5F0;font-size:14px;font-weight:500;margin:0 0 14px}
+.foot a{display:block;text-decoration:none;font-size:14px;padding:4px 0}
+.foot a:hover{color:#F7F5F0}
+.legal{border-top:1px solid rgba(255,255,255,.1);margin-top:48px;padding-top:20px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* drawer + modal */
+.scrim{position:fixed;inset:0;background:rgba(28,25,23,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--ivory);z-index:50;transform:translateX(100%);transition:transform .45s var(--ease);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}
+.dh h3{font:400 28px var(--serif);margin:0}
+.items{flex:1;overflow:auto;padding:8px 24px}
+.item{display:grid;grid-template-columns:80px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.item img{width:80px;height:100px;object-fit:cover;border-radius:10px}
+.item b{font-weight:500;display:block}
+.item span{font-size:13px;color:var(--muted)}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.qty button{width:36px;height:36px;border:0;background:none}
+.df{padding:20px 24px;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;margin-bottom:14px}
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;pointer-events:none;opacity:0;transition:opacity .3s}
+.modal.on{opacity:1;pointer-events:auto}
+.mbox{background:var(--ivory);border-radius:24px;width:min(880px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mside{background:var(--stone);position:relative;min-height:420px}
+.mside img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mmain{padding:32px;display:flex;flex-direction:column;gap:16px}
+.mmain h3{font:400 34px/1.05 var(--serif);margin:0}
+.drop{border:1.5px dashed rgba(28,25,23,.3);border-radius:16px;padding:28px;text-align:center;cursor:pointer;display:block}
+.drop:hover{border-color:var(--gold);background:#fff}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.check{display:flex;gap:10px;font-size:14px;color:var(--muted);align-items:flex-start}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink)}
+.loader{height:4px;background:var(--stone);border-radius:2px;overflow:hidden}
+.loader i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s linear}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result figure{margin:0}
+.result img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
+.result figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.x{position:absolute;top:14px;right:14px;z-index:3;background:rgba(247,245,240,.9)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,calc(100% + 48px));visibility:hidden;background:var(--ink);color:var(--ivory);padding:14px 22px;border-radius:999px;z-index:70;transition:transform .4s var(--ease);font-size:14px}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:900px){
+ .nav{display:none}.menu-btn{display:grid}
+ .hdr{grid-template-columns:auto 1fr auto}.brand{justify-self:center}
+ .hero,.tryband,.pdp,.mbox{grid-template-columns:1fr}
+ .hero-media{min-height:62vh;order:-1}
+ .info{position:static}
+ .compare{min-height:420px}
+ .mside{min-height:260px}
+ .values{grid-template-columns:1fr}
+ .foot{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){.brand .w{display:none}.foot{grid-template-columns:1fr}.rail{grid-auto-columns:72vw}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="announce">Chapter 01 segera hadir · Daftar akses awal untuk undangan peluncuran</div>
+<header>
+ <div class="wrap hdr">
+  <nav class="nav" aria-label="Utama"><a href="#koleksi">Koleksi</a><a href="#produk">Produk</a><a href="#try-on">AI Fitting Room</a><a href="#lookbook">Lookbook</a></nav>
+  <button class="icon menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a href="#" class="brand" aria-label="Serravia beranda"><img class="m" src="img/serravia-mark@2x.webp" alt="" width="27" height="40"><img class="w" src="img/serravia-wordmark@2x.webp" alt="SERRAVIA" width="126" height="18"></a>
+  <div class="tools">
+   <button class="icon" aria-label="Cari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+   <button class="icon" aria-label="Akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.2 7.5-5.2s6.1 1.6 7.5 5.2"/></svg></button>
+   <button class="icon" id="cartBtn" aria-label="Keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="count" id="count">0</span></button>
+  </div>
+ </div>
+</header>
+
+<main>
+ <div class="hero">
+  <div class="hero-copy">
+   <p class="kicker">Koleksi Perdana · Chapter 01</p>
+   <h1>Keanggunan dalam <em>siluet yang tenang.</em></h1>
+   <p class="lead">Busana kontemporer berpotongan abadi dari material alami pilihan. Coba langsung di badan Anda dengan AI Fitting Room sebelum membeli.</p>
+   <div class="ctas"><a class="btn" href="#koleksi">Belanja koleksi</a><a class="btn ghost" href="#try-on">Coba dengan AI</a></div>
+  </div>
+  <div class="hero-media">
+   <img src="img/hero-editorial.webp" alt="Model mengenakan mantel trench linen Serravia" width="864" height="1152">
+   <div class="hero-tag"><img src="img/hero-editorial.webp" alt=""><div><b>Mantel Trench Linen</b><span>Dikenakan model · Rp1.890.000</span></div></div>
+  </div>
+ </div>
+
+ <div class="marquee" aria-hidden="true"><div><span>Linen Eropa</span><span>Sutra mentah</span><span>Potongan atelier</span><span>Kasmir lembut</span><span>Coba dengan AI</span><span>Linen Eropa</span><span>Sutra mentah</span><span>Potongan atelier</span><span>Kasmir lembut</span><span>Coba dengan AI</span></div></div>
+
+ <section id="koleksi">
+  <div class="wrap">
+   <div class="sec-head reveal">
+    <div><h2>Koleksi Perdana</h2><p>Geser untuk melihat semua. Arahkan kursor untuk tampilan kedua dan pilih ukuran langsung dari kartu.</p></div>
+    <div class="arrows"><button class="arrow" data-rail="rail1" data-dir="-1" aria-label="Sebelumnya">←</button><button class="arrow" data-rail="rail1" data-dir="1" aria-label="Berikutnya">→</button></div>
+   </div>
+   <div class="chips" role="group" aria-label="Filter kategori" id="chips"></div>
+   <div class="rail" id="rail1" tabindex="0" aria-label="Daftar produk"></div>
+   <p class="note">Produk, harga, dan stok di prototipe ini adalah contoh. Versi asli membaca langsung dari database Tokol.</p>
+  </div>
+ </section>
+
+ <section id="try-on" style="padding-top:0">
+  <div class="wrap">
+   <div class="tryband reveal">
+    <div class="copy">
+     <h2>AI Fitting Room, <em>coba sebelum membeli.</em></h2>
+     <p>Unggah satu foto badan, pilih produk, dan lihat bagaimana potongannya jatuh di tubuh Anda dalam hitungan detik.</p>
+     <ol class="steps">
+      <li><b>1</b><div><strong>Unggah foto</strong><span>Foto berdiri tegak, cahaya terang. Dihapus otomatis setelah 24 jam.</span></div></li>
+      <li><b>2</b><div><strong>Pilih busana</strong><span>Semua produk bertanda “Coba AI” bisa dicoba.</span></div></li>
+      <li><b>3</b><div><strong>Lihat dan pilih ukuran</strong><span>Bandingkan hasil, lalu masukkan ke keranjang dari layar yang sama.</span></div></li>
+     </ol>
+     <button class="btn gold" data-try="p1">Coba sekarang</button>
+    </div>
+    <div class="compare" id="compare">
+     <img src="img/lookbook-silhouette.webp" alt="Foto pelanggan sebelum try-on">
+     <img class="after" id="after" src="img/hero-editorial.webp" alt="Contoh hasil try-on">
+     <div class="handle" id="handle"></div>
+     <span class="lbl" style="left:18px">Foto Anda</span><span class="lbl" style="right:18px">Hasil AI (contoh)</span>
+     <input type="range" min="0" max="100" value="50" id="slider" aria-label="Geser untuk membandingkan sebelum dan sesudah">
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section id="produk" style="padding-top:0">
+  <div class="wrap pdp">
+   <div class="gallery reveal"><img src="img/hero-editorial.webp" alt="Mantel Trench Linen tampak depan"><img src="img/atelier-textile.webp" alt="Detail tekstur linen"><img src="img/lookbook-silhouette.webp" alt="Siluet mantel dari samping"></div>
+   <div class="info">
+    <p class="kicker" style="margin:0">Outerwear · Baru</p>
+    <h3>Mantel Trench Linen</h3>
+    <p class="price"><s>Rp2.190.000</s>Rp1.890.000</p>
+    <div class="opt"><div class="opt-l"><span>Warna: <b id="colorName">Gading</b></span></div><div class="colors" id="colors"></div></div>
+    <div class="opt"><div class="opt-l"><span>Ukuran</span><a href="#produk">Panduan ukuran</a></div><div class="sizes" id="sizes"></div></div>
+    <p class="stock" id="stock">Stok tersedia: 6</p>
+    <div class="buy"><button class="btn" id="addMain">Tambah ke keranjang</button><button class="btn ghost" data-try="p1">✦ Coba dengan AI</button></div>
+    <details open><summary>Cerita produk</summary><p>Trench ringan dari linen Eropa dengan bahu jatuh dan sabuk tali. Dirancang untuk cuaca tropis, dipakai terbuka atau diikat.</p></details>
+    <details><summary>Bahan dan perawatan</summary><p>100% linen. Cuci tangan air dingin, jemur di tempat teduh, setrika suhu sedang.</p></details>
+    <details><summary>Pengiriman dan retur</summary><p>Dikirim dari gudang Tokol dalam 1 hari kerja. Retur 7 hari untuk ukuran yang tidak pas.</p></details>
+   </div>
+  </div>
+ </section>
+
+ <section id="lookbook" style="padding-top:0">
+  <div class="wrap">
+   <div class="sec-head reveal"><div><h2>Lookbook Chapter 01</h2><p>Editorial yang bisa dibelanja. Setiap tampilan terhubung ke produknya.</p></div>
+   <div class="arrows"><button class="arrow" data-rail="look" data-dir="-1" aria-label="Sebelumnya">←</button><button class="arrow" data-rail="look" data-dir="1" aria-label="Berikutnya">→</button></div></div>
+   <div class="look" id="look">
+    <figure><img src="img/hero-editorial.webp" alt="Tampilan 01"><figcaption>Pagi di atelier<small>Mantel Trench Linen · Celana Sutra Gading</small></figcaption></figure>
+    <figure><img src="img/lookbook-silhouette.webp" alt="Tampilan 02"><figcaption>Siluet espresso<small>Blazer Espresso · Rok Lipit Gading</small></figcaption></figure>
+    <figure><img src="img/atelier-textile.webp" alt="Tampilan 03"><figcaption>Tekstur yang jujur<small>Sutra mentah dan kasmir</small></figcaption></figure>
+    <figure><img src="img/hero-editorial.webp" alt="Tampilan 04" style="object-position:30% 20%"><figcaption>Sore yang tenang<small>Kemeja Sutra Champagne</small></figcaption></figure>
+   </div>
+   <div class="values">
+    <div><h4>Material alami</h4><p>Linen, sutra, dan kasmir yang dipilih untuk iklim tropis.</p></div>
+    <div><h4>Stok selalu akurat</h4><p>Satu stok untuk website dan semua marketplace, diperbarui real-time.</p></div>
+    <div><h4>Coba dulu dengan AI</h4><p>Kurangi retur karena ukuran dengan melihat hasilnya lebih dulu.</p></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <div class="foot">
+   <div><img src="img/serravia-logo-light.webp" alt="SERRAVIA"><p style="max-width:22em;font-size:14px">Rumah mode kontemporer dengan siluet tenang dan material alami.</p></div>
+   <div><h5>Belanja</h5><a href="#koleksi">Koleksi</a><a href="#lookbook">Lookbook</a><a href="#try-on">AI Fitting Room</a></div>
+   <div><h5>Bantuan</h5><a href="#produk">Panduan ukuran</a><a href="#produk">Pengiriman</a><a href="#produk">Retur</a></div>
+   <div><h5>Ikuti</h5><a href="https://instagram.com/serravia.id">Instagram</a><a href="https://tiktok.com/@serravia.id">TikTok</a><a href="#">concierge@serravia.id</a></div>
+  </div>
+  <div class="legal"><span>© 2026 SERRAVIA · serravia.id</span><span>Kebijakan privasi · Syarat</span></div>
+ </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Keranjang" aria-hidden="true">
+ <div class="dh"><h3>Keranjang</h3><button class="icon" id="closeCart" aria-label="Tutup">✕</button></div>
+ <div class="items" id="items"></div>
+ <div class="df"><div class="row"><span>Subtotal</span><b id="subtotal">Rp0</b></div><button class="btn" style="width:100%;justify-content:center">Lanjut ke checkout</button><p class="note" style="text-align:center;margin:10px 0 0">QRIS, virtual account, e-wallet, kartu</p></div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="mbox" style="position:relative">
+  <button class="icon x" id="closeModal" aria-label="Tutup">✕</button>
+  <div class="mside"><img id="mImg" src="img/hero-editorial.webp" alt=""></div>
+  <div class="mmain" id="mmain"></div>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const P=[
+ {id:'p1',name:'Mantel Trench Linen',cat:'Outerwear',price:1890000,was:2190000,img:'hero-editorial',alt:'lookbook-silhouette',pos:'50% 30%',ai:true,badge:'Baru',colors:['#E8E0D0','#6B5848']},
+ {id:'p2',name:'Blazer Espresso',cat:'Outerwear',price:1650000,img:'lookbook-silhouette',alt:'atelier-textile',pos:'50% 25%',ai:true,colors:['#3B2E26','#E8E0D0']},
+ {id:'p3',name:'Celana Sutra Gading',cat:'Bawahan',price:1190000,img:'hero-editorial',alt:'atelier-textile',pos:'50% 80%',ai:true,colors:['#EFE8DA']},
+ {id:'p4',name:'Kemeja Sutra Champagne',cat:'Atasan',price:990000,img:'atelier-textile',alt:'hero-editorial',pos:'40% 50%',ai:true,badge:'Terlaris',colors:['#D9C3A0','#F2EEE6']},
+ {id:'p5',name:'Rok Lipit Gading',cat:'Bawahan',price:890000,img:'lookbook-silhouette',alt:'hero-editorial',pos:'50% 85%',ai:false,colors:['#EFE8DA','#1C1917']},
+ {id:'p6',name:'Gaun Midi Kasmir',cat:'Gaun',price:2350000,img:'atelier-textile',alt:'lookbook-silhouette',pos:'60% 30%',ai:true,badge:'Terbatas',colors:['#8A7560']}
+];
+const SIZES=['XS','S','M','L','XL'], SOLD={p1:['XL'],p2:['XS'],p6:['XS','XL']};
+const $=s=>document.querySelector(s), rp=n=>'Rp'+n.toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cart=[], filter='Semua';
+
+const card=p=>`<article class="card">
+ <div class="ph"><div class="badges">${p.badge?`<span class="badge">${p.badge}</span>`:''}${p.ai?'<span class="badge ai">✦ Coba AI</span>':''}</div>
+  <img src="img/${p.img}.webp" style="object-position:${p.pos}" alt="${esc(p.name)}" loading="lazy"><img class="alt" src="img/${p.alt}.webp" alt="" loading="lazy">
+  <div class="quick">${SIZES.map(s=>`<button data-add="${p.id}" data-size="${s}" ${(SOLD[p.id]||[]).includes(s)?'disabled style="opacity:.35"':''} aria-label="Tambah ${esc(p.name)} ukuran ${s}">${s}</button>`).join('')}</div></div>
+ <div class="meta"><div><h3>${esc(p.name)}</h3><span class="cat">${p.cat}</span></div><span class="price">${p.was?`<s>${rp(p.was)}</s>`:''}${rp(p.price)}</span></div>
+ <div class="swatches">${p.colors.map(c=>`<i class="sw" style="background:${c}"></i>`).join('')}</div></article>`;
+
+const renderRail=()=>{$('#rail1').innerHTML=P.filter(p=>filter==='Semua'||p.cat===filter).map(card).join('')};
+const cats=['Semua',...new Set(P.map(p=>p.cat))];
+$('#chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===filter}" data-cat="${c}">${c}</button>`).join('');
+renderRail();
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a'); if(!t)return;
+ if(t.dataset.cat){filter=t.dataset.cat;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===t));renderRail()}
+ if(t.dataset.rail){const r=document.getElementById(t.dataset.rail);r.scrollBy({left:r.clientWidth*.8*Number(t.dataset.dir),behavior:'smooth'})}
+ if(t.dataset.add)add(t.dataset.add,t.dataset.size);
+ if(t.dataset.try)openTry(t.dataset.try);
+ if(t.dataset.q){const i=cart[Number(t.dataset.i)];i.q+=Number(t.dataset.q);if(i.q<1)cart.splice(Number(t.dataset.i),1);drawCart()}
+});
+
+function add(id,size,openDrawer=true){
+ const ex=cart.find(i=>i.id===id&&i.size===size); ex?ex.q++:cart.push({id,size,q:1});
+ drawCart(); toast(`${P.find(p=>p.id===id).name} (${size}) masuk keranjang`); if(openDrawer)setTimeout(()=>showCart(true),350);
+}
+function drawCart(){
+ $('#count').textContent=cart.reduce((a,i)=>a+i.q,0);
+ $('#items').innerHTML=cart.length?cart.map((i,n)=>{const p=P.find(x=>x.id===i.id);return `<div class="item"><img src="img/${p.img}.webp" style="object-position:${p.pos}" alt=""><div><b>${esc(p.name)}</b><span>Ukuran ${i.size} · ${rp(p.price)}</span></div><div class="qty"><button data-q="-1" data-i="${n}" aria-label="Kurangi">−</button><span>${i.q}</span><button data-q="1" data-i="${n}" aria-label="Tambah">+</button></div></div>`}).join(''):'<p class="empty">Keranjang masih kosong.</p>';
+ $('#subtotal').textContent=rp(cart.reduce((a,i)=>a+P.find(p=>p.id===i.id).price*i.q,0));
+}
+function showCart(on){$('#drawer').classList.toggle('on',on);$('#drawer').setAttribute('aria-hidden',!on);$('#scrim').classList.toggle('on',on||$('#modal').classList.contains('on'))}
+$('#cartBtn').addEventListener('click',()=>showCart(true));
+$('#closeCart').addEventListener('click',()=>showCart(false));
+$('#scrim').addEventListener('click',()=>{showCart(false);closeTry()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){showCart(false);closeTry()}});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+drawCart();
+
+/* PDP */
+const COL=[['Gading','#E8E0D0'],['Kayu','#6B5848']]; let col=0,size=null;
+const drawPdp=()=>{
+ $('#colors').innerHTML=COL.map((c,i)=>`<button aria-pressed="${i===col}" data-col="${i}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('');
+ $('#colorName').textContent=COL[col][0];
+ $('#sizes').innerHTML=SIZES.map(s=>`<button aria-pressed="${s===size}" data-size-pick="${s}" ${s==='XL'?'disabled':''}>${s}</button>`).join('');
+ $('#stock').textContent=size?`Stok ukuran ${size}: ${({XS:2,S:6,M:4,L:1})[size]} tersisa`:'Pilih ukuran untuk melihat stok';
+};
+$('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b){col=Number(b.dataset.col);drawPdp()}});
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('[data-size-pick]');if(b){size=b.dataset.sizePick;drawPdp()}});
+$('#addMain').addEventListener('click',()=>size?add('p1',size):toast('Pilih ukuran terlebih dahulu'));
+drawPdp();
+
+/* compare slider */
+$('#slider').addEventListener('input',e=>{const v=e.target.value;$('#after').style.clipPath=`inset(0 0 0 ${v}%)`;$('#handle').style.left=v+'%'});
+
+/* try-on modal (simulasi) */
+let cur=null,photo=null;
+function openTry(id){cur=P.find(p=>p.id===id);photo=null;$('#mImg').src=`img/${cur.img}.webp`;$('#mImg').style.objectPosition=cur.pos;step1();$('#modal').classList.add('on');$('#scrim').classList.add('on');$('#closeModal').focus()}
+function closeTry(){$('#modal').classList.remove('on');if(!$('#drawer').classList.contains('on'))$('#scrim').classList.remove('on')}
+$('#closeModal').addEventListener('click',closeTry);
+function step1(){
+ $('#mmain').innerHTML=`<p class="kicker" style="margin:0">AI Fitting Room</p><h3>Coba ${esc(cur.name)}</h3>
+ <label class="drop" id="drop"><input type="file" accept="image/*" id="file"><b>Unggah foto badan Anda</b><br><span class="note">Berdiri tegak menghadap kamera, seluruh badan terlihat. JPG atau PNG.</span></label>
+ <div id="prev"></div>
+ <label class="check"><input type="checkbox" id="consent"> Saya setuju foto saya diproses AI untuk try-on dan dihapus otomatis setelah 24 jam.</label>
+ <button class="btn" id="go" disabled style="justify-content:center">Lihat hasil</button>
+ <p class="note">Prototipe: hasil di sini hanya simulasi tampilan. Versi asli mengirim foto ke model FASHN di server.</p>`;
+ const upd=()=>{$('#go').disabled=!(photo&&$('#consent').checked)};
+ $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;photo=URL.createObjectURL(f);$('#prev').innerHTML=`<img src="${photo}" alt="Foto Anda" style="height:120px;width:auto;border-radius:10px">`;upd()});
+ $('#consent').addEventListener('change',upd);
+ $('#go').addEventListener('click',step2);
+}
+function step2(){
+ $('#mmain').innerHTML=`<p class="kicker" style="margin:0">Memproses</p><h3>Menjahit tampilan Anda…</h3><div class="loader"><i id="bar"></i></div><p class="note" id="phase">Mendeteksi pose tubuh</p>`;
+ const ph=['Mendeteksi pose tubuh','Menyesuaikan potongan busana','Merapikan lipatan dan cahaya'];let p=0;
+ const iv=setInterval(()=>{p+=4;$('#bar').style.width=p+'%';$('#phase').textContent=ph[Math.min(2,Math.floor(p/34))];if(p>=100){clearInterval(iv);step3()}},90);
+}
+function step3(){
+ $('#mmain').innerHTML=`<p class="kicker" style="margin:0">Hasil try-on</p><h3>${esc(cur.name)}</h3>
+ <div class="result"><figure><img src="${photo}" alt="Foto Anda"><figcaption>Foto Anda</figcaption></figure><figure><img src="img/${cur.img}.webp" style="object-position:${cur.pos}" alt="Contoh hasil"><figcaption>Hasil AI (simulasi)</figcaption></figure></div>
+ <div class="sizes" id="tsizes">${SIZES.map(s=>`<button data-ts="${s}" ${(SOLD[cur.id]||[]).includes(s)?'disabled':''}>${s}</button>`).join('')}</div>
+ <button class="btn" id="tadd" style="justify-content:center">Tambah ke keranjang · ${rp(cur.price)}</button>`;
+ let ts=null;
+ $('#tsizes').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;ts=b.dataset.ts;document.querySelectorAll('#tsizes button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ $('#tadd').addEventListener('click',()=>{if(!ts)return toast('Pilih ukuran terlebih dahulu');closeTry();add(cur.id,ts)});
+}
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+</script>
+</body>
+</html>

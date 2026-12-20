@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f7f5f0;
+  --color-stone: #ede9e0;
+  --color-card: #f2efe9;
+  --color-ink: #1c1917;
+  --color-muted: #6e675f;
+  --color-gold: #b78e48;
+  --color-line: rgb(28 25 23 / 0.12);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-sans); overflow-x: clip; }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+
+/* Rel geser horizontal ala tema Shopify */
+.rail { display: grid; grid-auto-flow: column; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 16px; }
+.rail > * { scroll-snap-align: start; min-width: 0; }
+
+.marquee-track { display: flex; gap: 48px; width: max-content; animation: marquee 38s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.animate-hero-zoom { animation: hero-zoom 14s var(--ease-editorial) both; }
+.animate-rise { animation: rise 0.9s var(--ease-editorial) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* Runway lookbook: bilah progres putar otomatis */
+@keyframes runway-progress { from { width: 0; } to { width: 100%; } }

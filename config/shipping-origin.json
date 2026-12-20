@@ -1,0 +1,14 @@
+{
+  "_catatan": "Asal pengiriman Serravia untuk cek ongkir. district_id diisi otomatis dari API RajaOngkir saat API key tersedia.",
+  "provider": "rajaongkir",
+  "origin": {
+    "kelurahan": "Sunter Agung",
+    "kecamatan": "Tanjung Priok",
+    "kota": "Jakarta Utara",
+    "provinsi": "DKI Jakarta",
+    "kode_pos": "14350",
+    "district_id": null
+  },
+  "kurir_default": ["jne", "jnt", "sicepat", "anteraja", "pos"],
+  "cache_jam": 24
+}
