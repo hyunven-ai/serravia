@@ -704,6 +704,21 @@ button {
   color: var(--ink-subtle);
 }
 
+.footer-legal {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.footer-legal strong {
+  font-weight: 500;
+  color: var(--ink-espresso);
+}
+
 /* ==========================================================================
    Reveal Animations
    ========================================================================== */
