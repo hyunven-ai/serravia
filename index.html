@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SERRAVIA — Koleksi Perdana Segera Hadir | serravia.id</title>
+  <meta name="description" content="Serravia (serravia.id) — Rumah mode kontemporer yang menghadirkan siluet tenang, material alami pilihan, dan keanggunan abadi. Segera hadir." />
+  <meta property="og:title" content="SERRAVIA — Coming Soon | serravia.id" />
+  <meta property="og:description" content="Keanggunan dalam siluet yang tenang. Daftarkan email Anda untuk akses awal koleksi perdana Serravia." />
+  <meta property="og:url" content="https://serravia.id" />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle grain overlay for editorial film feel -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <div class="header-meta">
+        <span class="dot-indicator"></span>
+        <span>CHAPTER 01 · 2027</span>
+      </div>
+
+      <a href="#" class="brand-logo" aria-label="Serravia Home">
+        SERRAVIA
+      </a>
+
+      <nav class="header-nav">
+        <a href="#atelier" class="nav-link">Atelier</a>
+        <a href="#waitlist" class="nav-cta">Akses Awal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <!-- Left: Editorial Copy, Countdown & Waitlist -->
+        <div class="hero-content">
+          <div class="eyebrow reveal" style="--delay: 0.1s">
+            <span>SERRAVIA.ID</span>
+            <span class="separator">—</span>
+            <span>SEGERA HADIR</span>
+          </div>
+
+          <h1 class="hero-title reveal" style="--delay: 0.2s">
+            Keanggunan dalam<br />
+            <em>Siluet yang Tenang.</em>
+          </h1>
+
+          <p class="hero-description reveal" style="--delay: 0.3s">
+            Sebuah persembahan busana kontemporer yang dirancang dengan presisi atelier, material alami pilihan, dan potongan abadi untuk keseharian yang berkelas.
+          </p>
+
+          <!-- Countdown Timer -->
+          <div class="countdown-wrapper reveal" style="--delay: 0.4s" aria-label="Hitung mundur peluncuran">
+            <div class="countdown-label">Peluncuran Koleksi Perdana</div>
+            <div class="countdown-grid" id="countdown">
+              <div class="countdown-item">
+                <span class="countdown-value" id="days">00</span>
+                <span class="countdown-unit">Hari</span>
+              </div>
+              <div class="countdown-divider">:</div>
+              <div class="countdown-item">
+                <span class="countdown-value" id="hours">00</span>
+                <span class="countdown-unit">Jam</span>
+              </div>
+              <div class="countdown-divider">:</div>
+              <div class="countdown-item">
+                <span class="countdown-value" id="minutes">00</span>
+                <span class="countdown-unit">Menit</span>
+              </div>
+              <div class="countdown-divider">:</div>
+              <div class="countdown-item">
+                <span class="countdown-value" id="seconds">00</span>
+                <span class="countdown-unit">Detik</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Private Waitlist Form -->
+          <div class="waitlist-box reveal" id="waitlist" style="--delay: 0.5s">
+            <form class="waitlist-form" id="waitlistForm" novalidate>
+              <div class="input-group">
+                <label for="emailInput" class="sr-only">Alamat Email</label>
+                <input
+                  type="email"
+                  id="emailInput"
+                  name="email"
+                  placeholder="Masukkan alamat email Anda"
+                  autocomplete="email"
+                  required
+                />
+                <button type="submit" class="submit-btn">
+                  <span>Daftar Akses Awal</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+              <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+            </form>
+            <p class="waitlist-note">
+              Jadilah yang pertama menerima undangan eksklusif peluncuran &amp; <em>private lookbook</em> di <strong>serravia.id</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Editorial Hero Portrait -->
+        <div class="hero-media reveal" style="--delay: 0.25s">
+          <figure class="editorial-frame">
+            <div class="image-container">
+              <img
+                src="assets/hero-editorial.jpg"
+                alt="Model mengenakan mantel trench linen dan celana sutra gading dari koleksi perdana Serravia"
+                loading="eager"
+              />
+            </div>
+            <figcaption class="frame-caption">
+              <span>LOOK 01 — OATMEAL LINEN TRENCH</span>
+              <span>ARCHIVE 2027</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Marquee -->
+    <div class="marquee-strip" aria-hidden="true">
+      <div class="marquee-track">
+        <span>SERRAVIA.ID</span>
+        <span class="diamond">◆</span>
+        <span>QUIET LUXURY</span>
+        <span class="diamond">◆</span>
+        <span>PRESISI ATELIER</span>
+        <span class="diamond">◆</span>
+        <span>KOLEKSI PERDANA</span>
+        <span class="diamond">◆</span>
+        <span>SEGERA HADIR</span>
+        <span class="diamond">◆</span>
+        <span>SERRAVIA.ID</span>
+        <span class="diamond">◆</span>
+        <span>QUIET LUXURY</span>
+        <span class="diamond">◆</span>
+        <span>PRESISI ATELIER</span>
+        <span class="diamond">◆</span>
+        <span>KOLEKSI PERDANA</span>
+        <span class="diamond">◆</span>
+        <span>SEGERA HADIR</span>
+        <span class="diamond">◆</span>
+      </div>
+    </div>
+
+    <!-- Atelier Philosophy & Lookbook Teaser -->
+    <section class="atelier-section" id="atelier">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">FILOSOFI ATELIER</span>
+          <h2 class="section-title">
+            Dirancang untuk bertahan<br />
+            <em>melampaui musim.</em>
+          </h2>
+        </div>
+
+        <div class="atelier-grid">
+          <!-- Pillar 01: Editorial Statement Card -->
+          <article class="pillar-card pillar-statement reveal" style="--delay: 0.1s">
+            <div class="pillar-top">
+              <span class="pillar-num">01</span>
+              <span class="pillar-tag">SILUET</span>
+            </div>
+            <div class="pillar-body">
+              <h3>Potongan Terstruktur &amp; Mengalir</h3>
+              <p>
+                Setiap garis dirancang untuk mengikuti gerak alami tubuh—menghadirkan keseimbangan antara struktur tailoring klasik dan kelembutan drape modern.
+              </p>
+            </div>
+            <div class="pillar-footer">
+              <span>serravia.id / chapter-01</span>
+            </div>
+          </article>
+
+          <!-- Pillar 02: Textile Detail Image -->
+          <article class="pillar-card pillar-media reveal" style="--delay: 0.2s">
+            <div class="pillar-image-wrap">
+              <img
+                src="assets/atelier-textile.jpg"
+                alt="Detail tekstur kain sutra mentah dan kasmir Serravia"
+                loading="lazy"
+              />
+            </div>
+            <div class="pillar-caption">
+              <div class="pillar-top">
+                <span class="pillar-num">02</span>
+                <span class="pillar-tag">MATERIAL</span>
+              </div>
+              <h3>Serat Alami Pilihan</h3>
+              <p>Sutra murni, linen organik, dan wol ringan yang bernapas dengan sentuhan lembut di kulit.</p>
+            </div>
+          </article>
+
+          <!-- Pillar 03: Lookbook Silhouette Image -->
+          <article class="pillar-card pillar-media reveal" style="--delay: 0.3s">
+            <div class="pillar-image-wrap">
+              <img
+                src="assets/lookbook-silhouette.jpg"
+                alt="Siluet blazer espresso dan rok lipit gading Serravia"
+                loading="lazy"
+              />
+            </div>
+            <div class="pillar-caption">
+              <div class="pillar-top">
+                <span class="pillar-num">03</span>
+                <span class="pillar-tag">EKSKLUSIVITAS</span>
+              </div>
+              <h3>Produksi Terbatas</h3>
+              <p>Dikerjakan dalam jumlah terbatas oleh pengrajin terpilih untuk menjaga standar jahitan terbaik.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private Concierge / Brand Signature -->
+    <section class="signature-section">
+      <div class="container signature-inner reveal">
+        <p class="signature-kicker">UNDANGAN PRIBADI</p>
+        <h2 class="signature-heading">
+          Menuju Peluncuran Resmi<br />
+          <a href="https://serravia.id" class="domain-highlight">serravia.id</a>
+        </h2>
+        <p class="signature-copy">
+          Untuk pertanyaan media, kolaborasi editorial, atau layanan <em>private styling</em> menjelang peluncuran, hubungi tim kami secara langsung.
+        </p>
+        <div class="signature-actions">
+          <a href="mailto:concierge@serravia.id" class="outline-btn">concierge@serravia.id</a>
+          <a href="#waitlist" class="text-link">Kembali ke Daftar Tunggu ↑</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo">SERRAVIA</span>
+        <span class="footer-domain">serravia.id</span>
+      </div>
+
+      <div class="footer-socials">
+        <a href="https://instagram.com/serravia.id" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://tiktok.com/@serravia.id" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a href="mailto:concierge@serravia.id">Email</a>
+      </div>
+
+      <div class="footer-copy">
+        &copy; <span id="currentYear">2026</span> SERRAVIA. Seluruh hak cipta dilindungi.
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
