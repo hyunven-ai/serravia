@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCatalog, isSampleCatalog } from "@/lib/catalog";
+import { getCollections } from "@/lib/collections";
 import { rupiah } from "@/lib/format";
 import { ProductRail } from "@/components/product/product-rail";
 import { CompareSlider } from "@/components/home/compare-slider";
@@ -27,7 +28,24 @@ function renderHeroTitle(title: string) {
 }
 
 export default async function HomePage() {
-  const [products, looks, settings] = await Promise.all([getCatalog(), getLooks(), getSiteSettings()]);
+  const [products, looks, settings, collections] = await Promise.all([
+    getCatalog(),
+    getLooks(),
+    getSiteSettings(),
+    getCollections(),
+  ]);
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+  const homeRails = collections
+    .filter((c) => c.showOnHome)
+    .map((c) => ({
+      ...c,
+      items: c.productSlugs
+        .map((s) => bySlug.get(s))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p))
+        .slice(0, 8),
+    }))
+    .filter((c) => c.items.length >= 4)
+    .slice(0, 3);
   const { hero: heroCfg, contact } = settings.branding;
   const hero =
     (heroCfg.featuredProductSlug
@@ -200,13 +218,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Rel produk */}
-      <section id="koleksi" className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] py-[clamp(64px,9vw,120px)]">
-        <ProductRail
-          products={products}
-          title="Koleksi Perdana"
-          description="Geser untuk melihat semua. Arahkan kursor untuk tampilan kedua dan pilih ukuran langsung dari kartu."
-        />
+      {/* Rel koleksi */}
+      <section id="koleksi" className="mx-auto max-w-[1320px] space-y-16 px-[clamp(16px,4vw,48px)] py-[clamp(64px,9vw,120px)]">
+        {homeRails.map((rail) => (
+          <ProductRail
+            key={rail.id}
+            products={rail.items}
+            title={rail.title}
+            description={
+              rail.subtitle ??
+              "Geser untuk melihat semua. Arahkan kursor untuk tampilan kedua dan pilih ukuran langsung dari kartu."
+            }
+            href={`/koleksi/${rail.slug}`}
+          />
+        ))}
         {isSampleCatalog() && (
           <p className="text-[13px] text-muted">
             Produk di atas adalah contoh. Hubungkan Supabase Tokol di .env.local untuk menampilkan produk asli.

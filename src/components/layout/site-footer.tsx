@@ -28,9 +28,7 @@ export function SiteFooter({
           {followLinks.length > 0 && <FooterCol title="Ikuti" links={followLinks} />}
         </div>
         <div className="mt-12 flex flex-wrap justify-between gap-3 border-t border-white/10 pt-5 text-[13px]">
-          <span>
-            © 2026 SERRAVIA · serravia.id{footer.legalLine ? ` · ${footer.legalLine}` : ""}
-          </span>
+          <span>© 2026 SERRAVIA</span>
           <span>
             <Link href="/kebijakan-privasi" className="hover:text-ivory">Kebijakan privasi</Link> ·{" "}
             <Link href="/syarat" className="hover:text-ivory">Syarat</Link>

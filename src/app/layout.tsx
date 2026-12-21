@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteHeaderServer } from "@/components/layout/site-header-server";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteFooterServer } from "@/components/layout/site-footer-server";
-import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
+import { MobileBottomNavServer } from "@/components/layout/mobile-bottom-nav-server";
 import { ThirdPartyServer } from "@/components/integrations/third-party-server";
 import { ChatWidgetServer } from "@/components/integrations/chat-widget-server";
 import { PageViewTracker } from "@/components/integrations/page-view-tracker";
@@ -78,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Suspense>
           <CartDrawer />
           <Suspense fallback={null}>
-            <MobileBottomNav />
+            <MobileBottomNavServer />
           </Suspense>
         </CartProvider>
         <Suspense fallback={null}>

@@ -80,6 +80,11 @@ CREATE TABLE IF NOT EXISTS public.storefront_materials (
   UNIQUE (organization_id, slug)
 );
 
+ALTER TABLE public.storefront_materials
+  ADD COLUMN IF NOT EXISTS keywords TEXT[] NOT NULL DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
 ALTER TABLE public.storefront_materials ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "staff_manage_sf_materials" ON public.storefront_materials;

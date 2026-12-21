@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
+import { useWishlist } from "@/lib/wishlist";
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ slot3 = "lookbook" }: { slot3?: "lookbook" | "wishlist" | "try_on" }) {
   const pathname = usePathname() ?? "/";
   const { count, setOpen } = useCart();
+  const wishlist = useWishlist();
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
 
@@ -60,10 +62,20 @@ export function MobileBottomNav() {
           <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" />
         </NavItem>
 
-        <NavItem href="/lookbook" label="Lookbook" active={isActive("/lookbook")}>
-          <rect x="4" y="4" width="7" height="16" rx="1" />
-          <rect x="13" y="4" width="7" height="16" rx="1" />
-        </NavItem>
+        {slot3 === "wishlist" ? (
+          <NavItem href="/wishlist" label="Wishlist" active={isActive("/wishlist")} badge={wishlist.length}>
+            <path d="M12 20.3s-7-4.5-9.2-8.4C1.2 9 2.7 5.5 6 5.1c2-.2 3.7.8 4.6 2.1h2.8c.9-1.3 2.6-2.3 4.6-2.1 3.3.4 4.8 3.9 3.2 6.8-2.2 3.9-9.2 8.4-9.2 8.4Z" />
+          </NavItem>
+        ) : slot3 === "try_on" ? (
+          <NavItem href="/try-on" label="Fitting" active={isActive("/try-on")}>
+            <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2z" />
+          </NavItem>
+        ) : (
+          <NavItem href="/lookbook" label="Lookbook" active={isActive("/lookbook")}>
+            <rect x="4" y="4" width="7" height="16" rx="1" />
+            <rect x="13" y="4" width="7" height="16" rx="1" />
+          </NavItem>
+        )}
 
         <button
           type="button"
@@ -98,11 +110,13 @@ function NavItem({
   href,
   label,
   active,
+  badge,
   children,
 }: {
   href: string;
   label: string;
   active: boolean;
+  badge?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -113,9 +127,16 @@ function NavItem({
         active ? "font-medium text-ink" : "text-muted hover:text-ink"
       }`}
     >
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5">
-        {children}
-      </svg>
+      <span className="relative">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5">
+          {children}
+        </svg>
+        {badge !== undefined && badge > 0 && (
+          <span className="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-semibold text-white">
+            {badge}
+          </span>
+        )}
+      </span>
       <span className="text-[11px] leading-none">{label}</span>
       <span className={`mt-0.5 size-1 rounded-full ${active ? "bg-gold" : "bg-transparent"}`} />
     </Link>

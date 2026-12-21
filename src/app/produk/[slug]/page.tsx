@@ -60,6 +60,10 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
     slug: fallbackCat.slug,
     name: fallbackCat.name,
   };
+  const linkedMaterial = product.materialSlug
+    ? taxonomy.materials.find((m) => m.slug === product.materialSlug)
+    : undefined;
+  const effectiveCare = product.care || linkedMaterial?.care || null;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://serravia.id";
 
   const jsonLd = [
@@ -116,8 +120,18 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
           <div className="mt-8">
             <Details title="Cerita produk" open>{product.story}</Details>
             {product.fitNotes && <Details title="Ukuran dan potongan">{product.fitNotes}</Details>}
-            {(product.material || product.care) && (
-              <Details title="Bahan dan perawatan">{[product.material, product.care].filter(Boolean).join(". ")}</Details>
+            {(product.material || effectiveCare || linkedMaterial) && (
+              <Details title="Bahan dan perawatan">
+                <span>{[product.material, effectiveCare].filter(Boolean).join(". ")}</span>
+                {linkedMaterial && (
+                  <Link
+                    href={`/koleksi?material=${encodeURIComponent(linkedMaterial.slug)}`}
+                    className="mt-2 block text-xs font-medium text-ink underline underline-offset-4 hover:text-gold"
+                  >
+                    Lihat semua {linkedMaterial.name}
+                  </Link>
+                )}
+              </Details>
             )}
             <Details title="Pengiriman dan pembayaran">
               Dikirim dari Jakarta Utara. Ongkir dihitung otomatis saat checkout. Pembayaran dengan QRIS atau transfer bank.

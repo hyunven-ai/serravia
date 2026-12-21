@@ -22,12 +22,28 @@ export interface TaxonomyColor {
   position: number;
 }
 
+export interface TaxonomyMaterial {
+  slug: string;
+  name: string;
+  description: string | null;
+  care: string | null;
+  imageUrl: string | null;
+  productCount: number;
+}
+
 export interface TaxonomyData {
   source: "db" | "fallback";
   categories: TaxonomyCategory[];
+  materials: TaxonomyMaterial[];
   colors: TaxonomyColor[];
   sizes: string[];
 }
+
+export const DEFAULT_MATERIALS: TaxonomyMaterial[] = [
+  { slug: "linen", name: "Linen", description: null, care: null, imageUrl: "/images/hero-editorial.webp", productCount: 1 },
+  { slug: "sutra", name: "Sutra", description: null, care: null, imageUrl: "/images/atelier-textile.webp", productCount: 1 },
+  { slug: "wol", name: "Wol", description: null, care: null, imageUrl: "/images/lookbook-silhouette.webp", productCount: 1 },
+];
 
 export const DEFAULT_SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "All Size", "All"];
 
@@ -130,7 +146,9 @@ export function productMatchesCategory(
 ): boolean {
   const target = categorySlugOrName.trim().toLowerCase();
   if (!target || target === "semua") return true;
-  if (source === "db" || product.categorySlugs !== undefined) {
+  // Mode fallback (kategori belum pernah diatur di Tokol): catalog tetap mengirim category_slugs = [],
+  // jadi cocokkan lewat peta products.category agar chip hasil fallback tidak kosong (A2).
+  if (source !== "fallback" && (source === "db" || product.categorySlugs !== undefined)) {
     return (product.categorySlugs ?? []).some((s) => s.toLowerCase() === target);
   }
   const fb = mapCategoryFallback(product.category);
@@ -147,6 +165,21 @@ export function colorMatchesFilter(
   const sw = resolveColorSwatch(variantColor, colorSwatches);
   if (sw.family && sw.family.trim().toLowerCase() === target) return true;
   return variantColor.trim().toLowerCase() === target || sw.label.trim().toLowerCase() === target;
+}
+
+export function productMatchesMaterial(
+  product: Product,
+  materialSlugOrText: string,
+  materials: TaxonomyMaterial[] = [],
+): boolean {
+  const target = materialSlugOrText.trim().toLowerCase();
+  if (!target) return true;
+  const isKnownSlug = materials.some((m) => m.slug.toLowerCase() === target);
+  if (product.materialSlug) {
+    if (product.materialSlug.toLowerCase() === target) return true;
+    if (isKnownSlug) return false;
+  }
+  return (product.material ?? "").toLowerCase().includes(target);
 }
 
 export function deriveCategoriesFromProducts(products: Product[]): TaxonomyCategory[] {

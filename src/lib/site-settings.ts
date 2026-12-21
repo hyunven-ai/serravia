@@ -21,7 +21,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     const { data, error } = await supabase
       .from("storefront_settings_public")
-      .select("branding, seo, integrations")
+      .select("branding, seo, integrations, navigation")
       .limit(1)
       .maybeSingle();
 
@@ -30,6 +30,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       branding: data.branding,
       seo: data.seo,
       integrations: data.integrations,
+      navigation: data.navigation,
     });
   } catch {
     return DEFAULT_SETTINGS;

@@ -2,11 +2,13 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getCatalog } from "./catalog";
 import { getPublicSupabase } from "./supabase/public";
 import {
+  DEFAULT_MATERIALS,
   DEFAULT_SIZE_ORDER,
   deriveCategoriesFromProducts,
   type TaxonomyCategory,
   type TaxonomyColor,
   type TaxonomyData,
+  type TaxonomyMaterial,
 } from "./taxonomy-shared";
 
 export const TAXONOMY_TAG = "taxonomy";
@@ -27,14 +29,24 @@ interface CategoryPublicRow {
   product_count: number;
 }
 
+interface MaterialPublicRow {
+  slug: string;
+  name: string;
+  description: string | null;
+  care: string | null;
+  image_url: string | null;
+  product_count: number;
+}
+
 interface TaxonomyPublicRow {
+  materials: MaterialPublicRow[] | null;
   colors: TaxonomyColor[] | null;
   sizes: { value: string; position: number }[] | null;
   categories_configured?: boolean | null;
 }
 
 /**
- * Membaca kategori website, kamus warna, dan urutan ukuran dari Supabase,
+ * Membaca kategori website, material, kamus warna, dan urutan ukuran dari Supabase,
  * dengan fallback otomatis dari katalog hanya bila view error atau kategori belum pernah dikonfigurasi.
  */
 export async function getTaxonomy(): Promise<TaxonomyData> {
@@ -48,6 +60,7 @@ export async function getTaxonomy(): Promise<TaxonomyData> {
     return {
       source: "fallback",
       categories: deriveCategoriesFromProducts(products),
+      materials: DEFAULT_MATERIALS,
       colors: [],
       sizes: DEFAULT_SIZE_ORDER,
     };
@@ -84,6 +97,20 @@ export async function getTaxonomy(): Promise<TaxonomyData> {
     categories = deriveCategoriesFromProducts(products);
   }
 
+  const materials: TaxonomyMaterial[] =
+    !taxRes.error && Array.isArray(taxRow?.materials)
+      ? taxRow.materials.map((m) => ({
+          slug: m.slug,
+          name: m.name,
+          description: m.description,
+          care: m.care,
+          imageUrl: m.image_url,
+          productCount: m.product_count ?? 0,
+        }))
+      : source === "fallback"
+        ? DEFAULT_MATERIALS
+        : [];
+
   const colors: TaxonomyColor[] = Array.isArray(taxRow?.colors) ? taxRow.colors : [];
   const dbSizes = Array.isArray(taxRow?.sizes)
     ? [...taxRow.sizes].sort((a, b) => a.position - b.position).map((s) => s.value)
@@ -92,6 +119,7 @@ export async function getTaxonomy(): Promise<TaxonomyData> {
   return {
     source,
     categories,
+    materials,
     colors,
     sizes: dbSizes.length > 0 ? dbSizes : DEFAULT_SIZE_ORDER,
   };

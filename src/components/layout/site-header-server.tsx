@@ -4,10 +4,18 @@ import { getTaxonomy } from "@/lib/taxonomy";
 import { SiteHeader } from "./site-header";
 
 export async function SiteHeaderServer() {
-  const [{ branding }, products, taxonomy] = await Promise.all([
+  const [{ branding, navigation }, products, taxonomy] = await Promise.all([
     getSiteSettings(),
     getCatalog(),
     getTaxonomy(),
   ]);
-  return <SiteHeader announcement={branding.announcement} products={products} categories={taxonomy.categories} />;
+  return (
+    <SiteHeader
+      announcement={branding.announcement}
+      navigation={navigation}
+      products={products}
+      categories={taxonomy.categories}
+      materials={taxonomy.materials}
+    />
+  );
 }

@@ -8,6 +8,13 @@ import { canOptimize } from "@/lib/image-src";
 import { getTaxonomy } from "@/lib/taxonomy";
 import { ProductGrid } from "@/components/product/product-grid";
 
+/**
+ * notFound() dipanggil di luar Suspense agar slug tak dikenal = HTTP 404 (A4).
+ * Tanpa ini, render ulang setelah revalidateTag dari Tokol gagal (HTTP 500,
+ * NEXT_STATIC_GEN_BAILOUT) karena data dibaca di luar <Suspense>.
+ */
+export const instant = false;
+
 type KategoriPageProps = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {

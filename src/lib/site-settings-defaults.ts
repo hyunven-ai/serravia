@@ -7,7 +7,7 @@ export const SETTINGS_TAG = "site-settings";
 export function isSafeHref(value: string): boolean {
   const v = value.trim();
   if (!v) return true;
-  if (/^\/(?!\/)/.test(v)) return true;
+  if (/^\/(?![/\\])/.test(v)) return true;
   try {
     const parsed = new URL(v);
     return parsed.protocol === "https:";
@@ -258,11 +258,57 @@ export type SeoSettings = z.infer<typeof seoSchema>;
 export type IntegrationsSettings = z.infer<typeof integrationsSchema>;
 export type CustomScriptItem = z.infer<typeof customScriptSchema>;
 
+export const navLinkSchema = z.object({
+  label: z.string().trim().min(1, "Label tautan wajib diisi").max(30, "Label maksimal 30 karakter"),
+  href: safeHrefSchema.refine((v) => v.length > 0, "Tautan wajib diisi"),
+});
+
+export const navigationSchema = z
+  .object({
+    bottomNav: z
+      .object({
+        slot3: z.enum(["lookbook", "wishlist", "try_on"]).default("lookbook"),
+      })
+      .prefault({}),
+    menu: z
+      .object({
+        showCategoryGrid: z.boolean().default(true),
+        showMaterials: z.boolean().default(true),
+        links: z.array(navLinkSchema).max(6).default([]),
+      })
+      .prefault({}),
+    headerDesktop: z.array(navLinkSchema).max(5).default([]),
+  })
+  .prefault({});
+
+export type NavigationSettings = z.infer<typeof navigationSchema>;
+
 export interface SiteSettings {
   branding: BrandingSettings;
   seo: SeoSettings;
   integrations: IntegrationsSettings;
+  navigation: NavigationSettings;
 }
+
+export const DEFAULT_NAVIGATION: NavigationSettings = {
+  bottomNav: { slot3: "lookbook" },
+  menu: {
+    showCategoryGrid: true,
+    showMaterials: true,
+    links: [
+      { href: "/lookbook", label: "Lookbook Chapter 01" },
+      { href: "/try-on", label: "AI Fitting Room" },
+      { href: "/tentang", label: "Tentang Serravia" },
+      { href: "/bantuan", label: "Bantuan & panduan ukuran" },
+    ],
+  },
+  headerDesktop: [
+    { href: "/koleksi", label: "Koleksi" },
+    { href: "/try-on", label: "AI Fitting Room" },
+    { href: "/lookbook", label: "Lookbook" },
+    { href: "/tentang", label: "Tentang" },
+  ],
+};
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   branding: {
@@ -332,6 +378,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     },
     customScripts: [],
   },
+  navigation: DEFAULT_NAVIGATION,
 };
 
 function strOr(val: string | undefined, fallback: string): string {
@@ -342,14 +389,17 @@ export function mergeWithDefaults(raw: {
   branding?: unknown;
   seo?: unknown;
   integrations?: unknown;
+  navigation?: unknown;
 }): SiteSettings {
   const bParsed = brandingSchema.safeParse(raw.branding ?? {});
   const sParsed = seoSchema.safeParse(raw.seo ?? {});
   const iParsed = integrationsSchema.safeParse(raw.integrations ?? {});
+  const nParsed = navigationSchema.safeParse(raw.navigation ?? {});
 
   const b = bParsed.success ? bParsed.data : DEFAULT_SETTINGS.branding;
   const s = sParsed.success ? sParsed.data : DEFAULT_SETTINGS.seo;
   const i = iParsed.success ? iParsed.data : DEFAULT_SETTINGS.integrations;
+  const n = nParsed.success ? nParsed.data : DEFAULT_SETTINGS.navigation;
 
   const d = DEFAULT_SETTINGS;
 
@@ -427,6 +477,18 @@ export function mergeWithDefaults(raw: {
         hideOn: i.chat?.hideOn ?? d.integrations.chat.hideOn,
       },
       customScripts: i.customScripts ?? [],
+    },
+    navigation: {
+      bottomNav: {
+        slot3: n.bottomNav?.slot3 ?? d.navigation.bottomNav.slot3,
+      },
+      menu: {
+        showCategoryGrid: n.menu?.showCategoryGrid ?? d.navigation.menu.showCategoryGrid,
+        showMaterials: n.menu?.showMaterials ?? d.navigation.menu.showMaterials,
+        links: n.menu?.links && n.menu.links.length > 0 ? n.menu.links : d.navigation.menu.links,
+      },
+      headerDesktop:
+        n.headerDesktop && n.headerDesktop.length > 0 ? n.headerDesktop : d.navigation.headerDesktop,
     },
   };
 }

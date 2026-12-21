@@ -4,16 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { deriveCategoriesFromProducts, type TaxonomyCategory } from "@/lib/taxonomy-shared";
+import { DEFAULT_NAVIGATION, isSafeHref, type NavigationSettings } from "@/lib/site-settings-defaults";
+import {
+  DEFAULT_MATERIALS,
+  deriveCategoriesFromProducts,
+  type TaxonomyCategory,
+  type TaxonomyMaterial,
+} from "@/lib/taxonomy-shared";
 import type { Product } from "@/lib/types";
 import { canOptimize } from "@/lib/image-src";
 import { useWishlist } from "@/lib/wishlist";
-
-const MATERIALS = [
-  { key: "Linen", label: "Linen", image: "/images/hero-editorial.webp" },
-  { key: "Sutra", label: "Sutra", image: "/images/atelier-textile.webp" },
-  { key: "Wol", label: "Wol", image: "/images/lookbook-silhouette.webp" },
-];
 
 export function CategoryMenu({
   open,
@@ -21,12 +21,16 @@ export function CategoryMenu({
   onClose,
   products,
   categories: propCategories,
+  materials: propMaterials,
+  menuConfig = DEFAULT_NAVIGATION.menu,
 }: {
   open: boolean;
   focusSearch?: boolean;
   onClose: () => void;
   products: Product[];
   categories?: TaxonomyCategory[];
+  materials?: TaxonomyMaterial[];
+  menuConfig?: NavigationSettings["menu"];
 }) {
   const router = useRouter();
   const wishlist = useWishlist();
@@ -57,6 +61,16 @@ export function CategoryMenu({
       }));
   }, [propCategories, products]);
 
+  const materials = useMemo(() => {
+    const list = propMaterials !== undefined ? propMaterials : DEFAULT_MATERIALS;
+    return list
+      .filter((m) => m.productCount > 0)
+      .map((m) => ({
+        slug: m.slug,
+        name: m.name,
+        image: m.imageUrl ?? "/images/atelier-textile.webp",
+      }));
+  }, [propMaterials]);
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
@@ -126,7 +140,7 @@ export function CategoryMenu({
         {(
           [
             ["kategori", "Kategori"],
-            ["material", "Material"],
+            ...(menuConfig.showMaterials && materials.length > 0 ? ([["material", "Material"]] as const) : []),
             ["lookbook", "Lookbook"],
           ] as const
         ).map(([key, label]) => (
@@ -147,61 +161,65 @@ export function CategoryMenu({
       <div className="mx-auto w-full max-w-[1320px] flex-1 overflow-y-auto px-4 py-6">
         {tab === "kategori" && (
           <div className="space-y-8">
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-              {categories.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/kategori/${cat.slug}`}
-                  onClick={onClose}
-                  className="group text-center"
-                >
-                  <div className="relative aspect-square overflow-hidden rounded-xl bg-card">
-                    <Image
-                      src={cat.image}
-                      alt={cat.name}
-                      fill
-                      unoptimized={!canOptimize(cat.image)}
-                      sizes="(max-width: 640px) 30vw, 180px"
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <span className="mt-2 block text-xs font-medium text-ink">{cat.name}</span>
-                </Link>
-              ))}
-            </div>
-
-            <div>
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
-                Belanja per material
-              </h3>
-              <div className="grid grid-cols-3 gap-3 sm:max-w-md">
-                {MATERIALS.map((m) => (
+            {menuConfig.showCategoryGrid && categories.length > 0 && (
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+                {categories.map((cat) => (
                   <Link
-                    key={m.key}
-                    href={`/koleksi?material=${encodeURIComponent(m.key)}`}
+                    key={cat.slug}
+                    href={`/kategori/${cat.slug}`}
                     onClick={onClose}
-                    className="relative flex h-16 items-center justify-center overflow-hidden rounded-xl bg-ink text-ivory"
+                    className="group text-center"
                   >
-                    <Image src={m.image} alt="" fill className="object-cover opacity-55" />
-                    <span className="relative font-serif text-lg font-medium">{m.label}</span>
+                    <div className="relative aspect-square overflow-hidden rounded-xl bg-card">
+                      <Image
+                        src={cat.image}
+                        alt={cat.name}
+                        fill
+                        unoptimized={!canOptimize(cat.image)}
+                        sizes="(max-width: 640px) 30vw, 180px"
+                        className="object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <span className="mt-2 block text-xs font-medium text-ink">{cat.name}</span>
                   </Link>
                 ))}
               </div>
-            </div>
+            )}
+
+            {menuConfig.showMaterials && materials.length > 0 && (
+              <div>
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
+                  Belanja per material
+                </h3>
+                <div className="grid grid-cols-3 gap-3 sm:max-w-md">
+                  {materials.map((m) => (
+                    <Link
+                      key={m.slug}
+                      href={`/koleksi?material=${encodeURIComponent(m.slug)}`}
+                      onClick={onClose}
+                      className="relative flex h-16 items-center justify-center overflow-hidden rounded-xl bg-ink text-ivory"
+                    >
+                      <Image src={m.image} alt="" fill unoptimized={!canOptimize(m.image)} className="object-cover opacity-55" />
+                      <span className="relative font-serif text-lg font-medium">{m.name}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {tab === "material" && (
           <div className="grid gap-3 sm:grid-cols-3">
-            {MATERIALS.map((m) => (
+            {materials.map((m) => (
               <Link
-                key={m.key}
-                href={`/koleksi?material=${encodeURIComponent(m.key)}`}
+                key={m.slug}
+                href={`/koleksi?material=${encodeURIComponent(m.slug)}`}
                 onClick={onClose}
                 className="relative flex h-36 items-end overflow-hidden rounded-2xl bg-ink p-4 text-ivory"
               >
-                <Image src={m.image} alt={m.label} fill className="object-cover opacity-65" />
-                <span className="relative font-serif text-2xl">{m.label}</span>
+                <Image src={m.image} alt={m.name} fill unoptimized={!canOptimize(m.image)} className="object-cover opacity-65" />
+                <span className="relative font-serif text-2xl">{m.name}</span>
               </Link>
             ))}
           </div>
@@ -221,22 +239,19 @@ export function CategoryMenu({
         )}
 
         <div className="mt-8 divide-y divide-line border-t border-line text-sm">
-          {[
-            ["/lookbook", "Lookbook Chapter 01"],
-            ["/try-on", "AI Fitting Room"],
-            ["/tentang", "Tentang Serravia"],
-            ["/bantuan", "Bantuan & panduan ukuran"],
-          ].map(([href, label]) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={onClose}
-              className="flex items-center justify-between py-3.5 text-ink hover:text-gold"
-            >
-              <span>{label}</span>
-              <span className="text-muted">›</span>
-            </Link>
-          ))}
+          {menuConfig.links
+            .filter((item) => item.href && isSafeHref(item.href))
+            .map((item) => (
+              <Link
+                key={`${item.href}-${item.label}`}
+                href={item.href}
+                onClick={onClose}
+                className="flex items-center justify-between py-3.5 text-ink hover:text-gold"
+              >
+                <span>{item.label}</span>
+                <span className="text-muted">›</span>
+              </Link>
+            ))}
         </div>
       </div>
     </div>

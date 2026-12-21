@@ -8,6 +8,7 @@ import {
   colorMatchesFilter,
   deriveCategoriesFromProducts,
   productMatchesCategory,
+  productMatchesMaterial,
   resolveColorSwatch,
   sortColors,
   sortSizes,
@@ -105,10 +106,22 @@ export function ProductGrid({
     };
   }, [products, cat, taxonomy]);
 
+  // Jumlah per material dihitung dari produk di kategori aktif, agar chip tidak mengarah ke 0 hasil.
+  const materialChips = useMemo(() => {
+    const inCat = products.filter((p) => cat === "Semua" || productMatchesCategory(p, cat, taxonomy?.source));
+    return (taxonomy?.materials ?? [])
+      .map((m) => ({
+        slug: m.slug,
+        name: m.name,
+        count: inCat.filter((p) => productMatchesMaterial(p, m.slug, taxonomy?.materials)).length,
+      }))
+      .filter((m) => m.count > 0);
+  }, [products, cat, taxonomy]);
+
   const shown = useMemo(() => {
     const filtered = products.filter((p) => {
       if (cat !== "Semua" && !productMatchesCategory(p, cat, taxonomy?.source)) return false;
-      if (material && !(p.material ?? "").toLowerCase().includes(material.toLowerCase())) return false;
+      if (material && !productMatchesMaterial(p, material, taxonomy?.materials)) return false;
       if (query) {
         const hay = `${p.name} ${p.category} ${p.material ?? ""} ${p.story}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -243,9 +256,23 @@ export function ProductGrid({
                 onClick={() => updateParams({ material: null })}
                 className="inline-flex h-8 items-center gap-1 rounded-full bg-stone px-3 text-ink"
               >
-                Material: {material} ×
+                Material: {taxonomy?.materials.find((m) => m.slug === material)?.name ?? material} ×
               </button>
             )}
+            {materialChips.map((m) => {
+              const active = material.toLowerCase() === m.slug.toLowerCase();
+              return (
+                <button
+                  key={m.slug}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => updateParams({ material: active ? null : m.slug })}
+                  className="inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-ink transition aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ivory"
+                >
+                  {m.name} ({m.count})
+                </button>
+              );
+            })}
             {query && (
               <button
                 type="button"

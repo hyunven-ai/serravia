@@ -4,28 +4,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
-import { DEFAULT_SETTINGS, type BrandingSettings } from "@/lib/site-settings-defaults";
-import type { TaxonomyCategory } from "@/lib/taxonomy-shared";
+import {
+  DEFAULT_NAVIGATION,
+  DEFAULT_SETTINGS,
+  isSafeHref,
+  type BrandingSettings,
+  type NavigationSettings,
+} from "@/lib/site-settings-defaults";
+import type { TaxonomyCategory, TaxonomyMaterial } from "@/lib/taxonomy-shared";
 import type { Product } from "@/lib/types";
 import { useWishlist } from "@/lib/wishlist";
 import { track } from "@/lib/analytics";
 import { CategoryMenu } from "./category-menu";
 
-const NAV = [
-  { href: "/koleksi", label: "Koleksi" },
-  { href: "/try-on", label: "AI Fitting Room" },
-  { href: "/lookbook", label: "Lookbook" },
-  { href: "/tentang", label: "Tentang" },
-];
-
 export function SiteHeader({
   announcement = DEFAULT_SETTINGS.branding.announcement,
+  navigation = DEFAULT_NAVIGATION,
   products = [],
   categories = [],
+  materials = [],
 }: {
   announcement?: BrandingSettings["announcement"];
+  navigation?: NavigationSettings;
   products?: Product[];
   categories?: TaxonomyCategory[];
+  materials?: TaxonomyMaterial[];
 }) {
   const { count, setOpen } = useCart();
   const wishlist = useWishlist();
@@ -57,11 +60,13 @@ export function SiteHeader({
       <header className="sticky top-0 z-30 border-b border-line bg-ivory/90 backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-[1320px] grid-cols-[auto_1fr_auto] items-center px-[clamp(16px,4vw,48px)] lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]">
           <nav aria-label="Utama" className="hidden gap-7 text-sm lg:flex">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="text-muted transition hover:text-ink">
-                {n.label}
-              </Link>
-            ))}
+            {navigation.headerDesktop
+              .filter((n) => n.href && isSafeHref(n.href))
+              .map((n) => (
+                <Link key={`${n.href}-${n.label}`} href={n.href} className="text-muted transition hover:text-ink">
+                  {n.label}
+                </Link>
+              ))}
           </nav>
 
           <button
@@ -136,6 +141,8 @@ export function SiteHeader({
         onClose={() => setMenuOpen(false)}
         products={products}
         categories={categories}
+        materials={materials}
+        menuConfig={navigation.menu}
       />
     </>
   );

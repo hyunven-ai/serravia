@@ -30,7 +30,7 @@ src/app/api/preview      cookie pratinjau saat coming soon
 src/components/          header, footer, keranjang, kartu & rel produk
 src/lib/catalog.ts       baca view storefront_catalog (cache tag "catalog")
 src/proxy.ts             mode coming soon
-supabase/migrations/     002, 003, 004, 005 (jalankan berurutan di Supabase Tokol)
+supabase/migrations/     002 → 008 (jalankan berurutan di Supabase Tokol)
 public/brand/            logo & favicon WebP
 public/coming-soon/      halaman coming soon (versi statis)
 ```
@@ -38,7 +38,7 @@ public/coming-soon/      halaman coming soon (versi statis)
 ## Sinkron dengan Tokol
 
 1. Jalankan di SQL Editor Supabase Tokol, berurutan:
-   `supabase/migrations/002_serravia_storefront.sql`, `003_serravia_checkout.sql`, `004_serravia_looks.sql`, lalu `005_serravia_settings.sql`.
+   `002_serravia_storefront.sql`, `003_serravia_checkout.sql`, `004_serravia_looks.sql`, `005_serravia_settings.sql`, `006_serravia_mobile_events.sql`, `007_serravia_taxonomy.sql`, lalu `008_serravia_taxonomy_8b.sql`.
    (Semua migrasi bersifat idempoten dan aman dijalankan ulang.)
 2. Isi `REVALIDATE_SECRET` di sini dan nilai yang sama di `SERRAVIA_REVALIDATE_SECRET` Tokol.
    Setiap simpan di Tokol > Website Serravia akan memperbarui katalog serravia.id.
@@ -65,11 +65,18 @@ public/coming-soon/      halaman coming soon (versi statis)
 
 ## Tampilan, SEO, Integrasi & Analitik (Tahap 7)
 
-- **Tampilan** (Tokol > Website Serravia > Tampilan): atur announcement bar, hero beranda, halaman Tentang, kontak/sosial media, dan footer dengan fallback otomatis ke nilai default. Gambar diunggah ke bucket publik `storefront`.
+- **Tampilan** (Tokol > Website Serravia > Tampilan): atur announcement bar, hero beranda, halaman Tentang, kontak/sosial media, footer, dan **Navigasi** (slot 3 bottom nav mobile, panel menu hamburger, serta tautan header desktop) dengan fallback otomatis ke nilai default. Gambar diunggah ke bucket publik `storefront`.
 - **SEO** (Tokol > Website Serravia > SEO): judul/template halaman, deskripsi, kata kunci, gambar share (OG), toggle `noindex`, serta audit SEO produk.
 - **Integrasi** (Tokol > Website Serravia > Integrasi): GA4, Google Search Console, Microsoft Clarity, Meta Pixel, TikTok Pixel, widget chat (WhatsApp/Tawk.to/Crisp), banner persetujuan cookie (UU PDP), dan custom script.
 - **Analitik** (Tokol > Website Serravia > Analitik): dasbor first-party (`storefront_events` + `orders`, retensi 180 hari) berisi KPI, funnel belanja, performa produk & lookbook, sumber trafik, perangkat, checkout ditinggalkan, dan tren harian (WIB).
 - **Event yang dilacak:** `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`, `add_shipping_info`, `place_order`, `payment_paid`, `look_view`, `look_open_panel`, `look_add_all`, `try_on_start`, `chat_open`.
+
+## Kategori, Material, Koleksi, Warna & Ukuran (Tahap 8)
+
+- **Kategori** (Tokol > Website Serravia > Kategori): atur kategori website (`/kategori/[slug]`), foto menu bergambar, urutan, dan produk per kategori.
+- **Material**: atur jenis material, foto tekstur, perawatan default, serta pencocokan otomatis ke produk.
+- **Koleksi**: atur koleksi kurasi manual atau otomatis (Baru datang, Sedang diskon, Terlaris setelah ≥ 30 pesanan dibayar) untuk rel beranda dan halaman `/koleksi/[slug]`.
+- **Warna & Ukuran**: kamus warna (hex + kelompok) dan urutan ukuran varian.
 
 ## Tahap berikutnya
 

@@ -55,7 +55,8 @@ export function ChatWidget({
   const number = chat.whatsappNumber || fallbackWhatsapp;
   if (chat.provider === "whatsapp" && number) {
     const posClass = chat.position === "left" ? "left-4 sm:left-6" : "right-4 sm:right-6";
-    const bottomClass = pathname.startsWith("/produk/") ? "bottom-22 lg:bottom-6" : "bottom-5";
+    const hasMobileBar = !pathname.startsWith("/checkout") && !pathname.startsWith("/pesanan");
+    const bottomClass = hasMobileBar ? "bottom-22 lg:bottom-6" : "bottom-5";
 
     const handleClick = () => {
       track("chat_open", { props: { provider: "whatsapp" } });
