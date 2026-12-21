@@ -30,20 +30,41 @@ src/app/api/preview      cookie pratinjau saat coming soon
 src/components/          header, footer, keranjang, kartu & rel produk
 src/lib/catalog.ts       baca view storefront_catalog (cache tag "catalog")
 src/proxy.ts             mode coming soon
-supabase/migrations/     002 → 008 (jalankan berurutan di Supabase Tokol)
+supabase/migrations/     002 → 008a (urutan lengkap: lihat "Urutan migrasi Supabase")
 public/brand/            logo & favicon WebP
 public/coming-soon/      halaman coming soon (versi statis)
 ```
 
 ## Sinkron dengan Tokol
 
-1. Jalankan di SQL Editor Supabase Tokol, berurutan:
-   `002_serravia_storefront.sql`, `003_serravia_checkout.sql`, `004_serravia_looks.sql`, `005_serravia_settings.sql`, `006_serravia_mobile_events.sql`, `007_serravia_taxonomy.sql`, lalu `008_serravia_taxonomy_8b.sql`.
-   (Semua migrasi bersifat idempoten dan aman dijalankan ulang.)
+1. Jalankan migrasi 002 sampai 008a di SQL Editor Supabase Tokol, mengikuti urutan lengkap di
+   [Urutan migrasi Supabase](#urutan-migrasi-supabase) (termasuk 001 dan 005a dari repo Tokol).
 2. Isi `REVALIDATE_SECRET` di sini dan nilai yang sama di `SERRAVIA_REVALIDATE_SECRET` Tokol.
    Setiap simpan di Tokol > Website Serravia akan memperbarui katalog serravia.id.
 3. (Opsional) Supabase → Database → Webhooks: tabel `products`, `product_variants`, `inventory`
    → POST `https://serravia.id/api/revalidate` dengan header `x-revalidate-secret: <REVALIDATE_SECRET>`.
+
+## Urutan migrasi Supabase
+
+Tokol dan Serravia memakai **satu project Supabase yang sama**. Jalankan `supabase/schema.sql` (repo Tokol)
+lebih dulu, lalu file di bawah ini **berurutan** di Supabase Dashboard → SQL Editor:
+
+1. `001_tiktok_integration.sql` *(khusus Tokol)* — data awal organisasi & gudang utama serta tabel integrasi TikTok Shop / Tokopedia.
+2. `002_serravia_storefront.sql` — channel website Serravia, konten toko, pelanggan, keranjang, try-on, dan view `storefront_catalog` untuk pengunjung.
+3. `003_serravia_checkout.sql` — checkout, QRIS manual dengan nominal unik, konfirmasi pembayaran, dan pembatalan otomatis pesanan yang kedaluwarsa.
+4. `004_serravia_looks.sql` — lookbook "Try the Look": look, titik busana di foto, dan diskon bundel.
+5. `005_serravia_settings.sql` — pengaturan branding, SEO & integrasi, event analitik first-party, dan bucket storage `storefront`.
+6. `005a_fix_storefront_analytics.sql` *(khusus Tokol)* — perbaikan fungsi `storefront_analytics` (error `qty_bought`, pesanan DELIVERED dihitung lunas).
+7. `006_serravia_mobile_events.sql` — event analitik mobile: wishlist, filter, dan menu kategori.
+8. `007_serravia_taxonomy.sql` — taksonomi website: kategori, kamus warna, dan urutan ukuran.
+9. `008_serravia_taxonomy_8b.sql` — material, perluasan koleksi, navigasi, fungsi atomik kategori/produk, dan trigger `updated_at`.
+10. `008a_fix_collections_kind_default.sql` — samakan default `storefront_collections.kind` menjadi `'manual'` setelah 008.
+
+Catatan:
+
+- File bertanda *khusus Tokol* hanya ada di repo Tokol (`tokol/supabase/migrations`). File 002 sampai 008a **identik** di repo Tokol dan Serravia; cukup dijalankan sekali.
+- Semua migrasi idempoten dan aman dijalankan ulang.
+- Migrasi yang sudah dijalankan **jangan diubah**. Perbaikan selalu dibuat sebagai file baru dengan sufiks huruf setelah nomornya (contoh: `008a_...`, berikutnya `008b_...`), lalu salin file yang sama ke kedua repo bila menyangkut Serravia.
 
 ## Checkout & pembayaran (Tahap 5)
 
