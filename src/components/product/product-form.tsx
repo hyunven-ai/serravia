@@ -5,14 +5,24 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { track } from "@/lib/analytics";
 import { rupiah } from "@/lib/format";
+import { sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
 import { attr, type Product } from "@/lib/types";
 
-const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
-
 /** Pilih warna & ukuran, stok live dari Tokol, tambah ke keranjang. */
-export function ProductForm({ product }: { product: Product }) {
+export function ProductForm({
+  product,
+  sizeOrder,
+  colorSwatches = [],
+}: {
+  product: Product;
+  sizeOrder?: string[];
+  colorSwatches?: TaxonomyColor[];
+}) {
   const { add } = useCart();
-  const colors = useMemo(() => [...new Set(product.variants.map((v) => attr(v, "Warna")).filter(Boolean))] as string[], [product]);
+  const colors = useMemo(() => {
+    const raw = [...new Set(product.variants.map((v) => attr(v, "Warna")).filter(Boolean))] as string[];
+    return sortColors(raw, colorSwatches);
+  }, [product, colorSwatches]);
   const [color, setColor] = useState(colors[0]);
   const [variantId, setVariantId] = useState<string | null>(product.variants.length === 1 ? product.variants[0].id : null);
   const [live, setLive] = useState<Record<string, number> | null>(null);
@@ -38,9 +48,16 @@ export function ProductForm({ product }: { product: Product }) {
   }, [product.id]);
 
   const stockOf = (id: string) => live?.[id] ?? product.variants.find((v) => v.id === id)?.available ?? 0;
-  const sizes = product.variants
-    .filter((v) => !colors.length || attr(v, "Warna") === color)
-    .sort((a, b) => SIZE_ORDER.indexOf(attr(a, "Ukuran") ?? "") - SIZE_ORDER.indexOf(attr(b, "Ukuran") ?? ""));
+  const sizes = useMemo(() => {
+    const filtered = product.variants.filter((v) => !colors.length || attr(v, "Warna") === color);
+    const ordered = sortSizes(
+      filtered.map((v) => attr(v, "Ukuran") ?? v.name),
+      sizeOrder,
+    );
+    return [...filtered].sort(
+      (a, b) => ordered.indexOf(attr(a, "Ukuran") ?? a.name) - ordered.indexOf(attr(b, "Ukuran") ?? b.name),
+    );
+  }, [product.variants, colors.length, color, sizeOrder]);
   const selected = product.variants.find((v) => v.id === variantId);
   const stock = selected ? stockOf(selected.id) : null;
 

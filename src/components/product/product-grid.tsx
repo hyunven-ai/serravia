@@ -1,8 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Product } from "@/lib/types";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { attr, type Product } from "@/lib/types";
+import { track } from "@/lib/analytics";
+import {
+  deriveCategoriesFromProducts,
+  productMatchesCategory,
+  sortColors,
+  sortSizes,
+  type TaxonomyData,
+} from "@/lib/taxonomy-shared";
 import { ProductCard } from "./product-card";
+import { FilterSheet, type FilterState } from "./filter-sheet";
 
 const SORTS = {
   baru: { label: "Terbaru", fn: () => 0 },
@@ -10,49 +20,256 @@ const SORTS = {
   mahal: { label: "Harga tertinggi", fn: (a: Product, b: Product) => b.priceFrom - a.priceFrom },
 } as const;
 
-export function ProductGrid({ products }: { products: Product[] }) {
-  const [cat, setCat] = useState("Semua");
-  const [sort, setSort] = useState<keyof typeof SORTS>("baru");
-  const [onlyAi, setOnlyAi] = useState(false);
-  const cats = useMemo(() => ["Semua", ...new Set(products.map((p) => p.category))], [products]);
-  const shown = products
-    .filter((p) => (cat === "Semua" || p.category === cat) && (!onlyAi || p.tryOnEnabled))
-    .toSorted(SORTS[sort].fn);
+export function ProductGrid({
+  products,
+  taxonomy,
+  lockedCategorySlug,
+}: {
+  products: Product[];
+  taxonomy?: TaxonomyData;
+  lockedCategorySlug?: string;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const cat = lockedCategorySlug || searchParams.get("kategori") || "Semua";
+  const material = searchParams.get("material") || "";
+  const query = (searchParams.get("q") || "").trim().toLowerCase();
+  const sort = (searchParams.get("urut") as keyof typeof SORTS) || "baru";
+  const filter: FilterState = useMemo(
+    () => ({
+      size: searchParams.get("ukuran") || "",
+      color: searchParams.get("warna") || "",
+      priceRange: (searchParams.get("harga") as FilterState["priceRange"]) || "",
+      onlyAvailable: searchParams.get("stok") === "1",
+    }),
+    [searchParams],
+  );
+
+  const updateParams = (updates: Record<string, string | null>) => {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [k, v] of Object.entries(updates)) {
+      if (!v || v === "Semua") next.delete(k);
+      else next.set(k, v);
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const cats = useMemo(() => {
+    const list = taxonomy?.categories?.length ? taxonomy.categories : deriveCategoriesFromProducts(products);
+    return [{ slug: "Semua", name: "Semua" }, ...list.map((c) => ({ slug: c.slug, name: c.name }))];
+  }, [taxonomy, products]);
+
+  const { allSizes, availableSizes, colors } = useMemo(() => {
+    const sizeSet = new Set<string>();
+    const availSizeSet = new Set<string>();
+    const colorSet = new Set<string>();
+
+    for (const p of products) {
+      if (cat !== "Semua" && !productMatchesCategory(p, cat)) continue;
+      for (const v of p.variants) {
+        const s = attr(v, "Ukuran");
+        const c = attr(v, "Warna");
+        if (s) {
+          sizeSet.add(s);
+          if (v.available > 0) availSizeSet.add(s);
+        }
+        if (c) colorSet.add(c);
+      }
+    }
+
+    return {
+      allSizes: sortSizes(sizeSet, taxonomy?.sizes),
+      availableSizes: availSizeSet,
+      colors: sortColors(colorSet, taxonomy?.colors),
+    };
+  }, [products, cat, taxonomy]);
+
+  const shown = useMemo(() => {
+    return products
+      .filter((p) => {
+        if (cat !== "Semua" && !productMatchesCategory(p, cat)) return false;
+        if (material && !(p.material ?? "").toLowerCase().includes(material.toLowerCase())) return false;
+        if (query) {
+          const hay = `${p.name} ${p.category} ${p.material ?? ""} ${p.story}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        if (filter.onlyAvailable && p.totalAvailable <= 0) return false;
+        if (filter.priceRange === "under300" && p.priceFrom >= 300_000) return false;
+        if (filter.priceRange === "300to600" && (p.priceFrom < 300_000 || p.priceFrom > 600_000)) return false;
+        if (filter.priceRange === "over600" && p.priceFrom <= 600_000) return false;
+        if (filter.size) {
+          const hasSize = p.variants.some((v) => attr(v, "Ukuran") === filter.size && v.available > 0);
+          if (!hasSize) return false;
+        }
+        if (filter.color) {
+          const hasColor = p.variants.some((v) => attr(v, "Warna") === filter.color);
+          if (!hasColor) return false;
+        }
+        return true;
+      })
+      .toSorted((SORTS[sort] ?? SORTS.baru).fn);
+  }, [products, cat, material, query, filter, sort]);
+
+  const activeFilterCount =
+    (filter.size ? 1 : 0) +
+    (filter.color ? 1 : 0) +
+    (filter.priceRange ? 1 : 0) +
+    (filter.onlyAvailable ? 1 : 0);
+
+  const applyFilter = (next: FilterState) => {
+    updateParams({
+      ukuran: next.size || null,
+      warna: next.color || null,
+      harga: next.priceRange || null,
+      stok: next.onlyAvailable ? "1" : null,
+    });
+    track("filter_apply", {
+      props: {
+        kategori: cat,
+        ukuran: next.size || undefined,
+        warna: next.color || undefined,
+      },
+    });
+  };
 
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori">
-          {cats.map((c) => (
-            <button key={c} aria-pressed={c === cat} onClick={() => setCat(c)}
-              className="h-10 rounded-full border border-line px-4.5 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ivory">
-              {c}
+      {/* Chip kategori horizontal sticky di bawah header */}
+      <div className="sticky top-16 z-20 -mx-[clamp(16px,4vw,48px)] border-b border-line bg-ivory/95 px-[clamp(16px,4vw,48px)] py-3.5 backdrop-blur-md lg:top-[72px]">
+        {!lockedCategorySlug && (
+          <div className="no-scrollbar flex gap-2 overflow-x-auto py-0.5" role="group" aria-label="Filter kategori">
+            {cats.map((c) => {
+              const isSelected =
+                c.slug === "Semua"
+                  ? cat === "Semua"
+                  : c.slug.toLowerCase() === cat.toLowerCase() || c.name.toLowerCase() === cat.toLowerCase();
+              return (
+                <button
+                  key={c.slug}
+                  aria-pressed={isSelected}
+                  onClick={() => updateParams({ kategori: c.slug === "Semua" ? null : c.slug })}
+                  className="h-9 shrink-0 rounded-full border border-line px-4 text-xs font-medium transition aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ivory sm:text-sm"
+                >
+                  {c.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Baris Filter, Urutkan, Chip aktif & Jumlah hasil */}
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 font-medium text-ink hover:border-ink"
+            >
+              <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M4 6h16M7 12h10M10 18h4" />
+              </svg>
+              Filter{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ""}
             </button>
-          ))}
-          <button aria-pressed={onlyAi} onClick={() => setOnlyAi((v) => !v)}
-            className="h-10 rounded-full border border-line px-4.5 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-[#F2D9A8]">
-            ✦ Bisa dicoba AI
-          </button>
+
+            <label className="inline-flex h-8 items-center rounded-full border border-line bg-white px-3 font-medium text-ink">
+              <span className="sr-only">Urutkan</span>
+              <select
+                value={sort}
+                onChange={(e) => updateParams({ urut: e.target.value === "baru" ? null : e.target.value })}
+                className="bg-transparent outline-none"
+              >
+                {Object.entries(SORTS).map(([k, s]) => (
+                  <option key={k} value={k}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {filter.size && (
+              <button
+                type="button"
+                onClick={() => updateParams({ ukuran: null })}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-stone px-3 text-ink"
+              >
+                Ukuran {filter.size} ×
+              </button>
+            )}
+            {filter.color && (
+              <button
+                type="button"
+                onClick={() => updateParams({ warna: null })}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-stone px-3 text-ink"
+              >
+                {filter.color} ×
+              </button>
+            )}
+            {material && (
+              <button
+                type="button"
+                onClick={() => updateParams({ material: null })}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-stone px-3 text-ink"
+              >
+                Material: {material} ×
+              </button>
+            )}
+            {query && (
+              <button
+                type="button"
+                onClick={() => updateParams({ q: null })}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-stone px-3 text-ink"
+              >
+                “{query}” ×
+              </button>
+            )}
+          </div>
+
+          <span className="text-muted">{shown.length} busana</span>
         </div>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          Urutkan
-          <select value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)}
-            className="h-10 rounded-full border border-line bg-transparent px-3 text-base text-ink sm:text-sm">
-            {Object.entries(SORTS).map(([k, s]) => (
-              <option key={k} value={k}>{s.label}</option>
-            ))}
-          </select>
-        </label>
       </div>
-      {shown.length === 0 ? (
-        <p className="py-16 text-center text-muted">Belum ada produk untuk filter ini.</p>
-      ) : (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6">
-          {shown.map((p, i) => (
-            <ProductCard key={p.id} product={p} priority={i < 3} />
-          ))}
-        </div>
-      )}
+
+      <div className="pt-6">
+        {shown.length === 0 ? (
+          <div className="py-16 text-center">
+            <p className="mb-4 text-muted">Belum ada busana untuk filter ini.</p>
+            <button
+              type="button"
+              onClick={() =>
+                updateParams({ kategori: null, ukuran: null, warna: null, harga: null, stok: null, material: null, q: null })
+              }
+              className="rounded-full border border-ink px-5 py-2 text-xs font-medium"
+            >
+              Reset semua filter
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 md:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
+            {shown.map((p, i) => (
+              <ProductCard key={p.id} product={p} priority={i < 4} colorSwatches={taxonomy?.colors} sizeOrder={taxonomy?.sizes} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <FilterSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        value={filter}
+        onChange={applyFilter}
+        onReset={() => {
+          updateParams({ ukuran: null, warna: null, harga: null, stok: null });
+          setSheetOpen(false);
+        }}
+        availableSizes={availableSizes}
+        allSizes={allSizes}
+        colors={colors}
+        colorSwatches={taxonomy?.colors}
+        resultCount={shown.length}
+      />
     </>
   );
 }

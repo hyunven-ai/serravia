@@ -18,6 +18,9 @@ const EVENT_NAMES = [
   "look_add_all",
   "try_on_start",
   "chat_open",
+  "add_to_wishlist",
+  "filter_apply",
+  "category_menu_open",
 ] as const;
 
 const eventSchema = z.object({

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getCatalog, getProduct } from "@/lib/catalog";
+import { getTaxonomy, mapCategoryFallback } from "@/lib/taxonomy";
 import { ProductForm } from "@/components/product/product-form";
 import { ProductRail } from "@/components/product/product-rail";
 
@@ -24,27 +26,67 @@ export async function generateMetadata({ params }: PageProps<"/produk/[slug]">):
   };
 }
 
-export default async function ProductPage({ params }: PageProps<"/produk/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/produk/[slug]">) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductDetails params={params} />
+    </Suspense>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <section className="mx-auto grid max-w-[1320px] items-start gap-[clamp(24px,5vw,72px)] px-[clamp(16px,4vw,48px)] py-10 lg:grid-cols-[1.2fr_1fr]">
+      <div className="aspect-[4/5] w-full animate-pulse rounded-2xl bg-card" />
+      <div className="space-y-4">
+        <div className="h-4 w-32 animate-pulse rounded bg-card" />
+        <div className="h-10 w-3/4 animate-pulse rounded bg-card" />
+        <div className="h-64 w-full animate-pulse rounded-2xl bg-card" />
+      </div>
+    </section>
+  );
+}
+
+async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">["params"] }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const [product, allProducts, taxonomy] = await Promise.all([getProduct(slug), getCatalog(), getTaxonomy()]);
   if (!product) notFound();
-  const others = (await getCatalog()).filter((p) => p.id !== product.id).slice(0, 8);
+  const others = allProducts.filter((p) => p.id !== product.id).slice(0, 8);
   const [main, ...rest] = product.images;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    image: product.images,
-    description: product.story,
-    brand: { "@type": "Brand", name: "SERRAVIA" },
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "IDR",
-      lowPrice: product.priceFrom,
-      availability: product.totalAvailable > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-    },
+  const fallbackCat = mapCategoryFallback(product.category);
+  const targetSlug = product.primaryCategorySlug || fallbackCat.slug;
+  const primaryCategory = taxonomy.categories.find((c) => c.slug === targetSlug) ?? {
+    slug: fallbackCat.slug,
+    name: fallbackCat.name,
   };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://serravia.id";
+
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      image: product.images,
+      description: product.story,
+      brand: { "@type": "Brand", name: "SERRAVIA" },
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "IDR",
+        lowPrice: product.priceFrom,
+        availability: product.totalAvailable > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Beranda", item: siteUrl },
+        { "@type": "ListItem", position: 2, name: primaryCategory.name, item: `${siteUrl}/kategori/${primaryCategory.slug}` },
+        { "@type": "ListItem", position: 3, name: product.name, item: `${siteUrl}/produk/${product.slug}` },
+      ],
+    },
+  ];
 
   return (
     <>
@@ -63,10 +105,14 @@ export default async function ProductPage({ params }: PageProps<"/produk/[slug]"
 
         <div className="lg:sticky lg:top-24">
           <nav aria-label="Breadcrumb" className="mb-2 text-[13px] text-muted">
-            <Link href="/koleksi" className="hover:text-ink">Koleksi</Link> / {product.category}
+            <Link href="/" className="hover:text-ink">Beranda</Link>
+            {" / "}
+            <Link href={`/kategori/${primaryCategory.slug}`} className="hover:text-ink">{primaryCategory.name}</Link>
+            {" / "}
+            <span className="text-ink">{product.name}</span>
           </nav>
           <h1 className="mb-3 font-serif text-[clamp(32px,3.6vw,46px)] leading-[1.08]">{product.name}</h1>
-          <ProductForm product={product} />
+          <ProductForm product={product} sizeOrder={taxonomy.sizes} colorSwatches={taxonomy.colors} />
           <div className="mt-8">
             <Details title="Cerita produk" open>{product.story}</Details>
             {product.fitNotes && <Details title="Ukuran dan potongan">{product.fitNotes}</Details>}

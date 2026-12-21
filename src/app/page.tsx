@@ -135,6 +135,71 @@ export default async function HomePage() {
         </div>
       </div>
 
+      {/* Pembuka Editorial 2x2 gaya Uniqlo */}
+      <section className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] pt-[clamp(48px,7vw,96px)]">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[12px] font-medium uppercase tracking-[0.16em] text-gold">Koleksi Perdana</p>
+            <h2 className="font-serif text-[clamp(34px,4.5vw,56px)] leading-[1.04]">
+              Chapter 01: <em className="text-gold">Tenang di kota.</em>
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {["Linen", "Sutra", "Wol"].map((mat) => (
+              <Link
+                key={mat}
+                href={`/koleksi?material=${encodeURIComponent(mat)}`}
+                className="rounded-full border border-line bg-card px-4 py-1.5 text-xs font-medium text-ink transition hover:border-ink"
+              >
+                {mat}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {[
+            {
+              title: looks[0]?.title ?? "The City Edit",
+              image: looks[0]?.image ?? "/images/hero-editorial.webp",
+              href: "/lookbook",
+            },
+            {
+              title: looks[1]?.title ?? "Siluet Espresso",
+              image: looks[1]?.image ?? "/images/lookbook-silhouette.webp",
+              href: "/lookbook",
+            },
+            {
+              title: "Material Alami",
+              image: "/images/atelier-textile.webp",
+              href: "/koleksi?material=Linen",
+            },
+            {
+              title: looks[2]?.title ?? "Tailoring Tenang",
+              image: looks[2]?.image ?? "/images/lookbook-silhouette.webp",
+              href: "/koleksi",
+            },
+          ].map((tile, idx) => (
+            <Link
+              key={`${tile.title}-${idx}`}
+              href={tile.href}
+              className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone"
+            >
+              <Image
+                src={tile.image}
+                alt={tile.title}
+                fill
+                unoptimized={!canOptimize(tile.image)}
+                sizes="(max-width: 1024px) 48vw, 24vw"
+                className="object-cover transition duration-700 ease-editorial group-hover:scale-[1.03]"
+              />
+              <span className="absolute bottom-3 left-3 rounded-full bg-ivory/92 px-3 py-1 text-xs font-medium text-ink shadow-xs backdrop-blur">
+                {tile.title} →
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Rel produk */}
       <section id="koleksi" className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] py-[clamp(64px,9vw,120px)]">
         <ProductRail

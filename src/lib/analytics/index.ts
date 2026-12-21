@@ -14,7 +14,10 @@ export type AnalyticsEventName =
   | "look_open_panel"
   | "look_add_all"
   | "try_on_start"
-  | "chat_open";
+  | "chat_open"
+  | "add_to_wishlist"
+  | "filter_apply"
+  | "category_menu_open";
 
 export interface TrackData {
   path?: string;

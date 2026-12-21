@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteHeaderServer } from "@/components/layout/site-header-server";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteFooterServer } from "@/components/layout/site-footer-server";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { ThirdPartyServer } from "@/components/integrations/third-party-server";
 import { ChatWidgetServer } from "@/components/integrations/chat-widget-server";
 import { PageViewTracker } from "@/components/integrations/page-view-tracker";
@@ -71,11 +72,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense fallback={<SiteHeader />}>
             <SiteHeaderServer />
           </Suspense>
-          <main>{children}</main>
+          <main className="pb-20 lg:pb-0">{children}</main>
           <Suspense fallback={<SiteFooter />}>
             <SiteFooterServer />
           </Suspense>
           <CartDrawer />
+          <Suspense fallback={null}>
+            <MobileBottomNav />
+          </Suspense>
         </CartProvider>
         <Suspense fallback={null}>
           <PageViewTracker />

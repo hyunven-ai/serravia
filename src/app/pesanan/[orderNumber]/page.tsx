@@ -149,7 +149,7 @@ async function OrderContent({ params, searchParams }: PageProps<"/pesanan/[order
             </p>
           </div>
           <p className="text-sm text-muted">
-            Simpan tautan halaman ini untuk mengecek status pesanan. Konfirmasi juga dikirim ke {order.email}.
+            Simpan atau bookmark tautan halaman ini untuk mengecek status pesanan Anda.
           </p>
         </div>
 

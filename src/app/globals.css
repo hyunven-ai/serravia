@@ -35,3 +35,11 @@ body { background: var(--color-ivory); color: var(--color-ink); font-family: var
 
 /* Runway lookbook: bilah progres putar otomatis */
 @keyframes runway-progress { from { width: 0; } to { width: 100%; } }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

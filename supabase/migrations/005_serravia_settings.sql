@@ -238,16 +238,16 @@ BEGIN
 
   -- Pesanan & pendapatan dari tabel orders asli
   SELECT COUNT(*),
-         COUNT(*) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'COMPLETED')),
-         COALESCE(SUM(gross_amount) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'COMPLETED')), 0)
+         COUNT(*) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED', 'COMPLETED')),
+         COALESCE(SUM(gross_amount) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED', 'COMPLETED')), 0)
     INTO v_orders_placed, v_orders_paid, v_paid_revenue
     FROM public.orders
    WHERE organization_id = p_org AND marketplace = 'website'
      AND ordered_at >= p_from AND ordered_at <= p_to;
 
   SELECT COUNT(*),
-         COUNT(*) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'COMPLETED')),
-         COALESCE(SUM(gross_amount) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'COMPLETED')), 0)
+         COUNT(*) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED', 'COMPLETED')),
+         COALESCE(SUM(gross_amount) FILTER (WHERE status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED', 'COMPLETED')), 0)
     INTO v_prev_orders_placed, v_prev_orders_paid, v_prev_paid_revenue
     FROM public.orders
    WHERE organization_id = p_org AND marketplace = 'website'
@@ -284,11 +284,11 @@ BEGIN
       JOIN public.orders o ON o.id = oi.order_id
       JOIN public.product_variants pv ON pv.id = oi.variant_id
      WHERE o.organization_id = p_org AND o.marketplace = 'website'
-       AND o.status IN ('PAID', 'PACKED', 'SHIPPED', 'COMPLETED')
+       AND o.status IN ('PAID', 'PACKED', 'SHIPPED', 'DELIVERED', 'COMPLETED')
        AND o.ordered_at >= p_from AND o.ordered_at <= p_to
      GROUP BY pv.product_id
   )
-  SELECT COALESCE(jsonb_agg(row_to_json(t) ORDER BY t.views DESC, t.qty_bought DESC), '[]'::jsonb)
+  SELECT COALESCE(jsonb_agg(row_to_json(t) ORDER BY t.views DESC, t.purchases DESC), '[]'::jsonb)
     INTO v_products
     FROM (
       SELECT p.id AS product_id,

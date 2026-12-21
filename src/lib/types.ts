@@ -28,6 +28,8 @@ export type Product = {
   variants: Variant[];
   seoTitle: string | null;
   seoDescription: string | null;
+  categorySlugs?: string[];
+  primaryCategorySlug?: string | null;
 };
 
 /** Ambil nilai atribut varian tanpa peduli huruf besar/kecil kunci. */
