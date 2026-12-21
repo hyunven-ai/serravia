@@ -23,6 +23,7 @@ export interface TaxonomyColor {
 }
 
 export interface TaxonomyData {
+  source: "db" | "fallback";
   categories: TaxonomyCategory[];
   colors: TaxonomyColor[];
   sizes: string[];
@@ -122,14 +123,30 @@ export function sortColors(colors: Iterable<string>, colorDict: TaxonomyColor[] 
   });
 }
 
-export function productMatchesCategory(product: Product, categorySlugOrName: string): boolean {
+export function productMatchesCategory(
+  product: Product,
+  categorySlugOrName: string,
+  source?: "db" | "fallback",
+): boolean {
   const target = categorySlugOrName.trim().toLowerCase();
   if (!target || target === "semua") return true;
-  if (product.categorySlugs && product.categorySlugs.length > 0) {
-    if (product.categorySlugs.some((s) => s.toLowerCase() === target)) return true;
+  if (source === "db" || product.categorySlugs !== undefined) {
+    return (product.categorySlugs ?? []).some((s) => s.toLowerCase() === target);
   }
   const fb = mapCategoryFallback(product.category);
   return fb.slug === target || fb.name.toLowerCase() === target || product.category.trim().toLowerCase() === target;
+}
+
+export function colorMatchesFilter(
+  variantColor: string,
+  filterValue: string,
+  colorSwatches: TaxonomyColor[] = [],
+): boolean {
+  const target = filterValue.trim().toLowerCase();
+  if (!target) return true;
+  const sw = resolveColorSwatch(variantColor, colorSwatches);
+  if (sw.family && sw.family.trim().toLowerCase() === target) return true;
+  return variantColor.trim().toLowerCase() === target || sw.label.trim().toLowerCase() === target;
 }
 
 export function deriveCategoriesFromProducts(products: Product[]): TaxonomyCategory[] {

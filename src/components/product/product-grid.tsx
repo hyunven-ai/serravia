@@ -5,8 +5,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { attr, type Product } from "@/lib/types";
 import { track } from "@/lib/analytics";
 import {
+  colorMatchesFilter,
   deriveCategoriesFromProducts,
   productMatchesCategory,
+  resolveColorSwatch,
   sortColors,
   sortSizes,
   type TaxonomyData,
@@ -15,6 +17,7 @@ import { ProductCard } from "./product-card";
 import { FilterSheet, type FilterState } from "./filter-sheet";
 
 const SORTS = {
+  pilihan: { label: "Pilihan Serravia", fn: () => 0 },
   baru: { label: "Terbaru", fn: () => 0 },
   murah: { label: "Harga terendah", fn: (a: Product, b: Product) => a.priceFrom - b.priceFrom },
   mahal: { label: "Harga tertinggi", fn: (a: Product, b: Product) => b.priceFrom - a.priceFrom },
@@ -37,7 +40,8 @@ export function ProductGrid({
   const cat = lockedCategorySlug || searchParams.get("kategori") || "Semua";
   const material = searchParams.get("material") || "";
   const query = (searchParams.get("q") || "").trim().toLowerCase();
-  const sort = (searchParams.get("urut") as keyof typeof SORTS) || "baru";
+  const defaultSort: keyof typeof SORTS = lockedCategorySlug ? "pilihan" : "baru";
+  const sort = (searchParams.get("urut") as keyof typeof SORTS) || defaultSort;
   const filter: FilterState = useMemo(
     () => ({
       size: searchParams.get("ukuran") || "",
@@ -59,7 +63,7 @@ export function ProductGrid({
   };
 
   const cats = useMemo(() => {
-    const list = taxonomy?.categories?.length ? taxonomy.categories : deriveCategoriesFromProducts(products);
+    const list = taxonomy ? taxonomy.categories : deriveCategoriesFromProducts(products);
     return [{ slug: "Semua", name: "Semua" }, ...list.map((c) => ({ slug: c.slug, name: c.name }))];
   }, [taxonomy, products]);
 
@@ -69,7 +73,7 @@ export function ProductGrid({
     const colorSet = new Set<string>();
 
     for (const p of products) {
-      if (cat !== "Semua" && !productMatchesCategory(p, cat)) continue;
+      if (cat !== "Semua" && !productMatchesCategory(p, cat, taxonomy?.source)) continue;
       for (const v of p.variants) {
         const s = attr(v, "Ukuran");
         const c = attr(v, "Warna");
@@ -81,38 +85,61 @@ export function ProductGrid({
       }
     }
 
+    const orderedRawColors = sortColors(colorSet, taxonomy?.colors);
+    // Kelompokkan warna berdasarkan family bila terisi (A9)
+    const groupedColors: string[] = [];
+    const seenGroups = new Set<string>();
+    for (const c of orderedRawColors) {
+      const sw = resolveColorSwatch(c, taxonomy?.colors);
+      const key = sw.family?.trim() || c;
+      if (!seenGroups.has(key.toLowerCase())) {
+        seenGroups.add(key.toLowerCase());
+        groupedColors.push(key);
+      }
+    }
+
     return {
       allSizes: sortSizes(sizeSet, taxonomy?.sizes),
       availableSizes: availSizeSet,
-      colors: sortColors(colorSet, taxonomy?.colors),
+      colors: groupedColors,
     };
   }, [products, cat, taxonomy]);
 
   const shown = useMemo(() => {
-    return products
-      .filter((p) => {
-        if (cat !== "Semua" && !productMatchesCategory(p, cat)) return false;
-        if (material && !(p.material ?? "").toLowerCase().includes(material.toLowerCase())) return false;
-        if (query) {
-          const hay = `${p.name} ${p.category} ${p.material ?? ""} ${p.story}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        if (filter.onlyAvailable && p.totalAvailable <= 0) return false;
-        if (filter.priceRange === "under300" && p.priceFrom >= 300_000) return false;
-        if (filter.priceRange === "300to600" && (p.priceFrom < 300_000 || p.priceFrom > 600_000)) return false;
-        if (filter.priceRange === "over600" && p.priceFrom <= 600_000) return false;
-        if (filter.size) {
-          const hasSize = p.variants.some((v) => attr(v, "Ukuran") === filter.size && v.available > 0);
-          if (!hasSize) return false;
-        }
-        if (filter.color) {
-          const hasColor = p.variants.some((v) => attr(v, "Warna") === filter.color);
-          if (!hasColor) return false;
-        }
-        return true;
-      })
-      .toSorted((SORTS[sort] ?? SORTS.baru).fn);
-  }, [products, cat, material, query, filter, sort]);
+    const filtered = products.filter((p) => {
+      if (cat !== "Semua" && !productMatchesCategory(p, cat, taxonomy?.source)) return false;
+      if (material && !(p.material ?? "").toLowerCase().includes(material.toLowerCase())) return false;
+      if (query) {
+        const hay = `${p.name} ${p.category} ${p.material ?? ""} ${p.story}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      if (filter.onlyAvailable && p.totalAvailable <= 0) return false;
+      if (filter.priceRange === "under300" && p.priceFrom >= 300_000) return false;
+      if (filter.priceRange === "300to600" && (p.priceFrom < 300_000 || p.priceFrom > 600_000)) return false;
+      if (filter.priceRange === "over600" && p.priceFrom <= 600_000) return false;
+      if (filter.size) {
+        const hasSize = p.variants.some((v) => attr(v, "Ukuran") === filter.size && v.available > 0);
+        if (!hasSize) return false;
+      }
+      if (filter.color) {
+        const hasColor = p.variants.some((v) => {
+          const c = attr(v, "Warna");
+          return c ? colorMatchesFilter(c, filter.color, taxonomy?.colors) : false;
+        });
+        if (!hasColor) return false;
+      }
+      return true;
+    });
+
+    if (sort === "pilihan" && lockedCategorySlug) {
+      return filtered.toSorted(
+        (a, b) =>
+          (a.categoryPositions?.[lockedCategorySlug] ?? 9999) -
+          (b.categoryPositions?.[lockedCategorySlug] ?? 9999),
+      );
+    }
+    return filtered.toSorted((SORTS[sort] ?? SORTS.baru).fn);
+  }, [products, cat, material, query, filter, sort, taxonomy, lockedCategorySlug]);
 
   const activeFilterCount =
     (filter.size ? 1 : 0) +
@@ -179,14 +206,16 @@ export function ProductGrid({
               <span className="sr-only">Urutkan</span>
               <select
                 value={sort}
-                onChange={(e) => updateParams({ urut: e.target.value === "baru" ? null : e.target.value })}
+                onChange={(e) => updateParams({ urut: e.target.value === defaultSort ? null : e.target.value })}
                 className="bg-transparent outline-none"
               >
-                {Object.entries(SORTS).map(([k, s]) => (
-                  <option key={k} value={k}>
-                    {s.label}
-                  </option>
-                ))}
+                {Object.entries(SORTS)
+                  .filter(([k]) => (lockedCategorySlug ? true : k !== "pilihan"))
+                  .map(([k, s]) => (
+                    <option key={k} value={k}>
+                      {s.label}
+                    </option>
+                  ))}
               </select>
             </label>
 

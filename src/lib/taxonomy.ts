@@ -30,11 +30,12 @@ interface CategoryPublicRow {
 interface TaxonomyPublicRow {
   colors: TaxonomyColor[] | null;
   sizes: { value: string; position: number }[] | null;
+  categories_configured?: boolean | null;
 }
 
 /**
  * Membaca kategori website, kamus warna, dan urutan ukuran dari Supabase,
- * dengan fallback otomatis dari katalog bila tabel/view taksonomi belum ada atau kosong.
+ * dengan fallback otomatis dari katalog hanya bila view error atau kategori belum pernah dikonfigurasi.
  */
 export async function getTaxonomy(): Promise<TaxonomyData> {
   "use cache";
@@ -45,6 +46,7 @@ export async function getTaxonomy(): Promise<TaxonomyData> {
   if (!sb) {
     const products = await getCatalog();
     return {
+      source: "fallback",
       categories: deriveCategoriesFromProducts(products),
       colors: [],
       sizes: DEFAULT_SIZE_ORDER,
@@ -53,11 +55,16 @@ export async function getTaxonomy(): Promise<TaxonomyData> {
 
   const [catRes, taxRes] = await Promise.all([
     sb.from("storefront_categories_public").select("*").order("position").order("name"),
-    sb.from("storefront_taxonomy_public").select("colors, sizes").limit(1).maybeSingle(),
+    sb.from("storefront_taxonomy_public").select("*").limit(1).maybeSingle(),
   ]);
 
+  const taxRow = !taxRes.error ? (taxRes.data as TaxonomyPublicRow | null) : null;
+  const categoriesConfigured = taxRow?.categories_configured;
+
+  let source: "db" | "fallback" = "db";
   let categories: TaxonomyCategory[] = [];
-  if (!catRes.error && Array.isArray(catRes.data) && catRes.data.length > 0) {
+
+  if (!catRes.error && Array.isArray(catRes.data) && (catRes.data.length > 0 || categoriesConfigured === true)) {
     categories = (catRes.data as CategoryPublicRow[]).map((c) => ({
       id: c.id,
       slug: c.slug,
@@ -72,17 +79,18 @@ export async function getTaxonomy(): Promise<TaxonomyData> {
       productCount: c.product_count ?? 0,
     }));
   } else {
+    source = "fallback";
     const products = await getCatalog();
     categories = deriveCategoriesFromProducts(products);
   }
 
-  const taxRow = !taxRes.error ? (taxRes.data as TaxonomyPublicRow | null) : null;
   const colors: TaxonomyColor[] = Array.isArray(taxRow?.colors) ? taxRow.colors : [];
   const dbSizes = Array.isArray(taxRow?.sizes)
     ? [...taxRow.sizes].sort((a, b) => a.position - b.position).map((s) => s.value)
     : [];
 
   return {
+    source,
     categories,
     colors,
     sizes: dbSizes.length > 0 ? dbSizes : DEFAULT_SIZE_ORDER,

@@ -47,7 +47,7 @@ export function CategoryMenu({
   }, [open, focusSearch, onClose]);
 
   const categories = useMemo(() => {
-    const list = propCategories && propCategories.length > 0 ? propCategories : deriveCategoriesFromProducts(products);
+    const list = propCategories !== undefined ? propCategories : deriveCategoriesFromProducts(products);
     return list
       .filter((c) => c.showInMenu && c.productCount > 0)
       .map((c) => ({

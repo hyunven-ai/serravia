@@ -26,6 +26,9 @@ type CatalogRow = {
   seo_description: string | null;
   category_slugs?: string[] | null;
   primary_category_slug?: string | null;
+  category_positions?: Record<string, number> | null;
+  material_slug?: string | null;
+  material_name?: string | null;
   variants: { variant_id: string; sku: string; name: string; attributes: Record<string, string> | null; image_url: string | null; price: number | string }[] | null;
 };
 
@@ -62,6 +65,9 @@ function toProduct(r: CatalogRow, stock: Map<string, number>): Product {
     seoDescription: r.seo_description,
     categorySlugs: r.category_slugs ?? undefined,
     primaryCategorySlug: r.primary_category_slug ?? undefined,
+    categoryPositions: r.category_positions ?? undefined,
+    materialSlug: r.material_slug ?? undefined,
+    materialName: r.material_name ?? undefined,
   };
 }
 

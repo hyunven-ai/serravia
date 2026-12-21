@@ -30,6 +30,9 @@ export type Product = {
   seoDescription: string | null;
   categorySlugs?: string[];
   primaryCategorySlug?: string | null;
+  categoryPositions?: Record<string, number>;
+  materialSlug?: string | null;
+  materialName?: string | null;
 };
 
 /** Ambil nilai atribut varian tanpa peduli huruf besar/kecil kunci. */

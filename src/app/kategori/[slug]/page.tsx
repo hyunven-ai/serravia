@@ -8,12 +8,12 @@ import { canOptimize } from "@/lib/image-src";
 import { getTaxonomy } from "@/lib/taxonomy";
 import { ProductGrid } from "@/components/product/product-grid";
 
+type KategoriPageProps = { params: Promise<{ slug: string }> };
+
 export async function generateStaticParams() {
   const { categories } = await getTaxonomy();
   return categories.length ? categories.map((c) => ({ slug: c.slug })) : [{ slug: "luaran" }];
 }
-
-type KategoriPageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: KategoriPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -29,15 +29,7 @@ export async function generateMetadata({ params }: KategoriPageProps): Promise<M
   };
 }
 
-export default function KategoriPage({ params }: KategoriPageProps) {
-  return (
-    <Suspense fallback={<div className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] py-12"><div className="h-96 animate-pulse rounded-2xl bg-card" /></div>}>
-      <CategoryDetails params={params} />
-    </Suspense>
-  );
-}
-
-async function CategoryDetails({ params }: KategoriPageProps) {
+export default async function KategoriPage({ params }: KategoriPageProps) {
   const { slug } = await params;
   const [products, taxonomy] = await Promise.all([getCatalog(), getTaxonomy()]);
   const cat = taxonomy.categories.find((c) => c.slug === slug);
@@ -70,7 +62,9 @@ async function CategoryDetails({ params }: KategoriPageProps) {
       <h1 className="mb-2 font-serif text-[clamp(34px,5vw,64px)] leading-[1.02]">{cat.name}</h1>
       {cat.description && <p className="mb-6 max-w-2xl text-sm text-muted sm:text-base">{cat.description}</p>}
 
-      <ProductGrid products={products} taxonomy={taxonomy} lockedCategorySlug={cat.slug} />
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-card" />}>
+        <ProductGrid products={products} taxonomy={taxonomy} lockedCategorySlug={cat.slug} />
+      </Suspense>
     </section>
   );
 }
