@@ -6,12 +6,18 @@ import Link from "next/link";
 import { useCart } from "@/components/cart/cart-context";
 import { QtyControl } from "@/components/cart/qty-control";
 import { rupiah } from "@/lib/format";
-import { useBundleQuote } from "@/components/cart/use-bundle-quote";
+import { useCartQuote } from "@/components/cart/use-cart-quote";
+import { FreeShippingProgress } from "@/components/cart/free-shipping-progress";
+import { PriceTag } from "@/components/product/price-tag";
+import { cartLinePrice, freeShippingFor } from "@/lib/pricing";
 import { track } from "@/lib/analytics";
 
 export function CartPageClient() {
-  const { items, subtotal } = useCart();
-  const quote = useBundleQuote(items);
+  const { items } = useCart();
+  const quote = useCartQuote(items);
+  const subtotal = quote.subtotal;
+  const net = subtotal - quote.discount;
+  const fs = freeShippingFor(quote.freeShipping, net);
   const tracked = useRef(false);
 
   useEffect(() => {
@@ -36,19 +42,23 @@ export function CartPageClient() {
             <div>
               <Link href={`/produk/${i.slug}`} className="font-serif text-xl">{i.name}</Link>
               <p className="text-sm text-muted">{i.variantName}</p>
-              <p className="mt-1 text-sm">{rupiah(i.price * i.qty)}</p>
+              <p className="mt-1 text-sm">
+                <PriceTag value={cartLinePrice(i)} />
+                {i.qty > 1 && <span className="ml-1.5 text-muted">× {i.qty} = {rupiah(i.price * i.qty)}</span>}
+              </p>
             </div>
             <QtyControl variantId={i.variantId} qty={i.qty} />
           </div>
         ))}
       </div>
       <aside className="h-fit rounded-2xl bg-card p-6">
+        <FreeShippingProgress fs={fs} className="mb-3" />
         <div className="flex justify-between py-2"><span>Subtotal</span><span>{rupiah(subtotal)}</span></div>
         {quote.looks.map((l) => (
           <div key={l.title} className="flex justify-between py-2 text-gold"><span>Lengkapi look: {l.title} (−{l.percent}%)</span><span>−{rupiah(l.amount)}</span></div>
         ))}
-        <div className="flex justify-between border-b border-line py-2 text-muted"><span>Ongkos kirim</span><span>Dihitung saat checkout</span></div>
-        <div className="flex justify-between py-4 text-lg"><span>Total</span><b className="font-medium">{rupiah(subtotal - quote.discount)}</b></div>
+        <div className="flex justify-between border-b border-line py-2 text-muted"><span>Ongkos kirim</span><span>{fs?.eligible ? (fs.maxSubsidy > 0 ? `Gratis hingga ${rupiah(fs.maxSubsidy)}` : "Gratis") : "Dihitung saat checkout"}</span></div>
+        <div className="flex justify-between py-4 text-lg"><span>Total</span><b className="font-medium">{rupiah(net)}</b></div>
         <Link href="/checkout" className="flex h-13 w-full items-center justify-center rounded-full bg-ink text-ivory transition-opacity hover:opacity-90">
           Lanjut ke checkout
         </Link>

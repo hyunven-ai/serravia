@@ -8,7 +8,12 @@ export type CartItem = {
   slug: string;
   name: string;
   variantName: string;
+  /** Harga yang dibayar per unit (disinkronkan dari /api/cart/quote). */
   price: number;
+  /** Harga normal sebelum diskon (untuk harga coret). */
+  basePrice?: number;
+  /** Harga coret manual dari Tokol (compare_at_price), ditampilkan bila lebih tinggi dari harga. */
+  compareAt?: number | null;
   image: string;
   qty: number;
 };
@@ -23,6 +28,8 @@ type CartState = {
   setQty: (variantId: string, qty: number) => void;
   /** Kosongkan keranjang (setelah pesanan berhasil dibuat). */
   clear: () => void;
+  /** Perbarui harga tersimpan dengan harga terbaru dari database (diskon mulai/berakhir). */
+  syncPrices: (lines: { variantId: string; price: number; basePrice: number }[]) => void;
 };
 
 const STORAGE_KEY = "serravia_cart_v1";
@@ -94,6 +101,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clear = useCallback(() => setItems([]), []);
 
+  const syncPrices = useCallback((lines: { variantId: string; price: number; basePrice: number }[]) => {
+    const byId = new Map(lines.map((l) => [l.variantId, l]));
+    setItems((prev) => {
+      let changed = false;
+      const next = prev.map((i) => {
+        const l = byId.get(i.variantId);
+        if (!l || (l.price === i.price && l.basePrice === i.basePrice)) return i;
+        changed = true;
+        return { ...i, price: l.price, basePrice: l.basePrice };
+      });
+      return changed ? next : prev;
+    });
+  }, []);
+
   const value = useMemo<CartState>(
     () => ({
       items,
@@ -104,8 +125,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       add,
       setQty,
       clear,
+      syncPrices,
     }),
-    [items, open, setDrawerOpen, add, setQty, clear],
+    [items, open, setDrawerOpen, add, setQty, clear, syncPrices],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -30,14 +30,14 @@ src/app/api/preview      cookie pratinjau saat coming soon
 src/components/          header, footer, keranjang, kartu & rel produk
 src/lib/catalog.ts       baca view storefront_catalog (cache tag "catalog")
 src/proxy.ts             mode coming soon
-supabase/migrations/     002 → 008a (urutan lengkap: lihat "Urutan migrasi Supabase")
+supabase/migrations/     002 → 009 (urutan lengkap: lihat "Urutan migrasi Supabase")
 public/brand/            logo & favicon WebP
 public/coming-soon/      halaman coming soon (versi statis)
 ```
 
 ## Sinkron dengan Tokol
 
-1. Jalankan migrasi 002 sampai 008a di SQL Editor Supabase Tokol, mengikuti urutan lengkap di
+1. Jalankan migrasi 002 sampai 009 di SQL Editor Supabase Tokol, mengikuti urutan lengkap di
    [Urutan migrasi Supabase](#urutan-migrasi-supabase) (termasuk 001 dan 005a dari repo Tokol).
 2. Isi `REVALIDATE_SECRET` di sini dan nilai yang sama di `SERRAVIA_REVALIDATE_SECRET` Tokol.
    Setiap simpan di Tokol > Website Serravia akan memperbarui katalog serravia.id.
@@ -59,10 +59,11 @@ lebih dulu, lalu file di bawah ini **berurutan** di Supabase Dashboard → SQL E
 8. `007_serravia_taxonomy.sql` — taksonomi website: kategori, kamus warna, dan urutan ukuran.
 9. `008_serravia_taxonomy_8b.sql` — material, perluasan koleksi, navigasi, fungsi atomik kategori/produk, dan trigger `updated_at`.
 10. `008a_fix_collections_kind_default.sql` — samakan default `storefront_collections.kind` menjadi `'manual'` setelah 008.
+11. `009_serravia_promotions.sql` — harga coret, diskon terjadwal per produk, dan gratis ongkir dengan minimum belanja (`storefront_settings.promotions`).
 
 Catatan:
 
-- File bertanda *khusus Tokol* hanya ada di repo Tokol (`tokol/supabase/migrations`). File 002 sampai 008a **identik** di repo Tokol dan Serravia; cukup dijalankan sekali.
+- File bertanda *khusus Tokol* hanya ada di repo Tokol (`tokol/supabase/migrations`). File 002 sampai 009 **identik** di repo Tokol dan Serravia; cukup dijalankan sekali.
 - Semua migrasi idempoten dan aman dijalankan ulang.
 - Migrasi yang sudah dijalankan **jangan diubah**. Perbaikan selalu dibuat sebagai file baru dengan sufiks huruf setelah nomornya (contoh: `008a_...`, berikutnya `008b_...`), lalu salin file yang sama ke kedua repo bila menyangkut Serravia.
 

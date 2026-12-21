@@ -8,6 +8,8 @@ import { track } from "@/lib/analytics";
 import { rupiah } from "@/lib/format";
 import type { Look, LookItem } from "@/lib/looks";
 import { canOptimize } from "@/lib/image-src";
+import { priceDisplay } from "@/lib/pricing";
+import { PriceTag } from "@/components/product/price-tag";
 
 const AUTOPLAY_MS = 6500;
 
@@ -247,7 +249,7 @@ function CompleteLookPanel({ look, focus, onClose }: { look: Look; focus: string
   const addOne = (it: LookItem) => {
     const v = it.product.variants.find((x) => x.id === choice[it.product.id]);
     if (!v) return;
-    add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, image: it.product.images[0] ?? look.image });
+    add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, basePrice: v.basePrice, compareAt: it.product.compareAtPrice, image: it.product.images[0] ?? look.image });
     setOpen(false);
     setAdded(it.product.id);
   };
@@ -255,7 +257,7 @@ function CompleteLookPanel({ look, focus, onClose }: { look: Look; focus: string
   const addAll = () => {
     track("look_add_all", { look_slug: look.slug, value: total - discount, quantity: lines.length });
     for (const { it, v } of lines) {
-      if (v) add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, image: it.product.images[0] ?? look.image });
+      if (v) add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, basePrice: v.basePrice, compareAt: it.product.compareAtPrice, image: it.product.images[0] ?? look.image });
     }
     onClose();
     setOpen(true);
@@ -300,10 +302,7 @@ function CompleteLookPanel({ look, focus, onClose }: { look: Look; focus: string
                     {it.product.name}
                   </Link>
                   <p className="text-sm">
-                    {rupiah(v?.price ?? it.product.priceFrom)}
-                    {it.product.compareAtPrice && it.product.compareAtPrice > (v?.price ?? it.product.priceFrom) ? (
-                      <s className="ml-2 text-muted">{rupiah(it.product.compareAtPrice)}</s>
-                    ) : null}
+                    <PriceTag value={priceDisplay(it.product, v)} />
                   </p>
                   {soldOut ? (
                     <p className="mt-2 text-sm text-red-700">Stok habis</p>

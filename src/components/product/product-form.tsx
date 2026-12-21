@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { track } from "@/lib/analytics";
-import { rupiah } from "@/lib/format";
+import { priceDisplay } from "@/lib/pricing";
 import { sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
 import { attr, type Product } from "@/lib/types";
+import { PriceTag } from "./price-tag";
 
 /** Pilih warna & ukuran, stok live dari Tokol, tambah ke keranjang. */
 export function ProductForm({
@@ -64,9 +65,14 @@ export function ProductForm({
   return (
     <div>
       <p className="text-xl">
-        {product.compareAtPrice && <s className="mr-2 text-base text-muted">{rupiah(product.compareAtPrice)}</s>}
-        {rupiah(selected?.price ?? product.priceFrom)}
+        <PriceTag value={priceDisplay(product, selected)} size="lg" />
       </p>
+      {product.sale?.endsAt && (
+        <p className="mt-1 text-[13px] text-muted">
+          Harga promo berlaku sampai{" "}
+          {new Date(product.sale.endsAt).toLocaleString("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB
+        </p>
+      )}
 
       {colors.length > 0 && (
         <fieldset className="mt-7">
@@ -107,7 +113,7 @@ export function ProductForm({
       <div className="mt-6 grid gap-2.5">
         <button
           disabled={!selected || !stock}
-          onClick={() => selected && add({ variantId: selected.id, slug: product.slug, name: product.name, variantName: selected.name, price: selected.price, image: product.images[0] ?? "" })}
+          onClick={() => selected && add({ variantId: selected.id, slug: product.slug, name: product.name, variantName: selected.name, price: selected.price, basePrice: selected.basePrice, compareAt: product.compareAtPrice, image: product.images[0] ?? "" })}
           className="h-13 rounded-full bg-ink text-ivory transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-40"
         >
           {selected ? "Tambah ke keranjang" : "Pilih ukuran"}

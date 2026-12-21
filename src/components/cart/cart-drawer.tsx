@@ -6,11 +6,16 @@ import { useEffect } from "react";
 import { rupiah } from "@/lib/format";
 import { useCart } from "./cart-context";
 import { QtyControl } from "./qty-control";
-import { useBundleQuote } from "./use-bundle-quote";
+import { useCartQuote } from "./use-cart-quote";
+import { FreeShippingProgress } from "./free-shipping-progress";
+import { PriceTag } from "@/components/product/price-tag";
+import { cartLinePrice, freeShippingFor } from "@/lib/pricing";
 
 export function CartDrawer() {
-  const { items, subtotal, open, setOpen } = useCart();
-  const quote = useBundleQuote(items);
+  const { items, open, setOpen } = useCart();
+  const quote = useCartQuote(items);
+  const net = quote.subtotal - quote.discount;
+  const fs = freeShippingFor(quote.freeShipping, net);
 
   useEffect(() => {
     if (!open) return;
@@ -49,8 +54,9 @@ export function CartDrawer() {
                   <Link href={`/produk/${i.slug}`} onClick={() => setOpen(false)} className="font-medium hover:underline">
                     {i.name}
                   </Link>
-                  <p className="text-sm text-muted">
-                    {i.variantName} · {rupiah(i.price)}
+                  <p className="text-sm text-muted">{i.variantName}</p>
+                  <p className="text-sm">
+                    <PriceTag value={cartLinePrice(i)} showBadge={false} />
                   </p>
                 </div>
                 <QtyControl variantId={i.variantId} qty={i.qty} />
@@ -59,6 +65,7 @@ export function CartDrawer() {
           )}
         </div>
         <div className="border-t border-line px-6 py-5">
+          <FreeShippingProgress fs={fs} className="mb-4" />
           {quote.discount > 0 && (
             <div className="mb-2 flex justify-between text-sm text-gold">
               <span>Hemat {quote.looks.map((l) => l.title).join(", ")}</span>
@@ -67,7 +74,7 @@ export function CartDrawer() {
           )}
           <div className="mb-4 flex justify-between">
             <span>Subtotal</span>
-            <b className="font-medium">{rupiah(subtotal - quote.discount)}</b>
+            <b className="font-medium">{rupiah(net)}</b>
           </div>
           <Link
             href="/keranjang"

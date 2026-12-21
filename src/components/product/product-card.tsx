@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/cart/cart-context";
-import { rupiah } from "@/lib/format";
+import { priceDisplay } from "@/lib/pricing";
 import { resolveColorSwatch, sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
 import { attr, type Product } from "@/lib/types";
 import { canOptimize } from "@/lib/image-src";
+import { PriceTag } from "./price-tag";
 import { WishlistButton } from "./wishlist-button";
 
 /** Kartu produk: foto 3:4 bersih, wishlist hati, titik warna varian, tambah cepat saat hover. */
@@ -94,6 +95,8 @@ export function ProductCard({
                     name: product.name,
                     variantName: v.name,
                     price: v.price,
+                    basePrice: v.basePrice,
+                    compareAt: product.compareAtPrice,
                     image: img1 ?? "",
                   })
                 }
@@ -112,10 +115,7 @@ export function ProductCard({
           <Link href={`/produk/${product.slug}`}>{product.name}</Link>
         </h3>
         <p className="mt-0.5 text-[14px] font-medium text-ink">
-          {product.compareAtPrice && (
-            <s className="mr-1.5 text-[12px] font-normal text-muted">{rupiah(product.compareAtPrice)}</s>
-          )}
-          {rupiah(product.priceFrom)}
+          <PriceTag value={priceDisplay(product)} />
         </p>
         {dotColors.length > 0 && (
           <div className="mt-1.5 flex items-center gap-1.5" aria-label={`${dotColors.length} pilihan warna`}>

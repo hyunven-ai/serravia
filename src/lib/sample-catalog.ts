@@ -20,6 +20,7 @@ function variants(
       attributes: { Warna: color, Ukuran: size },
       imageUrl: null,
       price,
+      basePrice: price,
       available: stock[size] ?? 0,
     })),
   );

@@ -5,9 +5,15 @@ export type Variant = {
   /** contoh: { Warna: "Gading", Ukuran: "M" } */
   attributes: Record<string, string>;
   imageUrl: string | null;
+  /** Harga yang dibayar (setelah diskon terjadwal bila sedang berlaku). */
   price: number;
+  /** Harga normal dari Tokol (sebelum diskon). Sama dengan price bila tidak ada diskon. */
+  basePrice: number;
   available: number;
 };
+
+/** Diskon terjadwal produk (migrasi 009). */
+export type ProductSale = { percent: number; startsAt: string | null; endsAt: string | null };
 
 export type Product = {
   id: string;
@@ -21,8 +27,11 @@ export type Product = {
   fitNotes: string | null;
   badges: string[];
   images: string[];
+  /** Harga terendah yang dibayar (setelah diskon). */
   priceFrom: number;
   compareAtPrice: number | null;
+  /** Diskon yang sedang berlaku (null bila tidak ada / migrasi 009 belum dijalankan). */
+  sale?: ProductSale | null;
   totalAvailable: number;
   tryOnEnabled: boolean;
   variants: Variant[];

@@ -283,11 +283,25 @@ export const navigationSchema = z
 
 export type NavigationSettings = z.infer<typeof navigationSchema>;
 
+/** Promo toko (kolom storefront_settings.promotions, migrasi 009). Sama dengan skema di Tokol. */
+export const freeShippingSchema = z.object({
+  enabled: z.boolean().default(false),
+  minSubtotal: z.number().int().min(0).max(100_000_000).default(200_000),
+  /** 0 = tanpa batas (ongkir ditanggung penuh). */
+  maxSubsidy: z.number().int().min(0).max(10_000_000).default(50_000),
+  excludedServices: z.array(z.string().trim().toLowerCase().max(40)).max(30).default([]),
+  startsAt: z.string().nullish().transform((v) => v || null),
+  endsAt: z.string().nullish().transform((v) => v || null),
+});
+export const promotionsSchema = z.object({ freeShipping: freeShippingSchema.prefault({}) });
+export type PromotionsSettings = z.infer<typeof promotionsSchema>;
+
 export interface SiteSettings {
   branding: BrandingSettings;
   seo: SeoSettings;
   integrations: IntegrationsSettings;
   navigation: NavigationSettings;
+  promotions: PromotionsSettings;
 }
 
 export const DEFAULT_NAVIGATION: NavigationSettings = {
@@ -379,6 +393,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     customScripts: [],
   },
   navigation: DEFAULT_NAVIGATION,
+  promotions: promotionsSchema.parse({}),
 };
 
 function strOr(val: string | undefined, fallback: string): string {
@@ -390,7 +405,9 @@ export function mergeWithDefaults(raw: {
   seo?: unknown;
   integrations?: unknown;
   navigation?: unknown;
+  promotions?: unknown;
 }): SiteSettings {
+  const pParsed = promotionsSchema.safeParse(raw.promotions ?? {});
   const bParsed = brandingSchema.safeParse(raw.branding ?? {});
   const sParsed = seoSchema.safeParse(raw.seo ?? {});
   const iParsed = integrationsSchema.safeParse(raw.integrations ?? {});
@@ -490,5 +507,6 @@ export function mergeWithDefaults(raw: {
       headerDesktop:
         n.headerDesktop && n.headerDesktop.length > 0 ? n.headerDesktop : d.navigation.headerDesktop,
     },
+    promotions: pParsed.success ? pParsed.data : d.promotions,
   };
 }

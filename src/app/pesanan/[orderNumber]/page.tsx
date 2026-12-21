@@ -170,6 +170,7 @@ async function OrderContent({ params, searchParams }: PageProps<"/pesanan/[order
             <Row k="Subtotal" v={rupiah(order.subtotal)} />
             {order.discount > 0 ? <Row k="Hemat lengkapi look" v={`−${rupiah(order.discount)}`} /> : null}
             <Row k="Ongkos kirim" v={rupiah(order.shipping.cost)} />
+            {order.shipping.discount > 0 ? <Row k="Gratis ongkir" v={`−${rupiah(order.shipping.discount)}`} /> : null}
             {pay?.uniqueCode ? <Row k="Kode unik" v={rupiah(pay.uniqueCode)} /> : null}
           </div>
           <div className="mt-3 flex justify-between border-t border-line pt-3 text-lg">

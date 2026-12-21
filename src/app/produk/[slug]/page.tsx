@@ -7,6 +7,8 @@ import { getCatalog, getProduct } from "@/lib/catalog";
 import { getTaxonomy, mapCategoryFallback } from "@/lib/taxonomy";
 import { ProductForm } from "@/components/product/product-form";
 import { ProductRail } from "@/components/product/product-rail";
+import { FreeShippingNote } from "@/components/product/free-shipping-note";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export async function generateStaticParams() {
   const products = await getCatalog();
@@ -49,7 +51,7 @@ function ProductSkeleton() {
 
 async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">["params"] }) {
   const { slug } = await params;
-  const [product, allProducts, taxonomy] = await Promise.all([getProduct(slug), getCatalog(), getTaxonomy()]);
+  const [product, allProducts, taxonomy, settings] = await Promise.all([getProduct(slug), getCatalog(), getTaxonomy(), getSiteSettings()]);
   if (!product) notFound();
   const others = allProducts.filter((p) => p.id !== product.id).slice(0, 8);
   const [main, ...rest] = product.images;
@@ -78,6 +80,7 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
         "@type": "AggregateOffer",
         priceCurrency: "IDR",
         lowPrice: product.priceFrom,
+        ...(product.sale?.endsAt ? { priceValidUntil: product.sale.endsAt.slice(0, 10) } : {}),
         availability: product.totalAvailable > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       },
     },
@@ -135,6 +138,7 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
             )}
             <Details title="Pengiriman dan pembayaran">
               Dikirim dari Jakarta Utara. Ongkir dihitung otomatis saat checkout. Pembayaran dengan QRIS atau transfer bank.
+              <FreeShippingNote fs={settings.promotions.freeShipping} />
             </Details>
           </div>
         </div>

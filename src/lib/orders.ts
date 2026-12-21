@@ -152,7 +152,8 @@ export type OrderView = {
   address: { line: string; label: string; zip?: string };
   courier: string;
   trackingNumber: string | null;
-  shipping: { courier: string; service: string; etd: string | null; cost: number };
+  /** cost = ongkir asli kurir; discount = subsidi gratis ongkir (009). */
+  shipping: { courier: string; service: string; etd: string | null; cost: number; discount: number };
   subtotal: number;
   discount: number;
   total: number;
@@ -164,14 +165,30 @@ export type OrderView = {
 export async function getOrderForCustomer(orderNumber: string, token: string): Promise<OrderView | null> {
   if (!/^SRV-\d{6}-[A-Z0-9]{5}$/.test(orderNumber) || !/^[a-f0-9]{64}$/.test(token)) return null;
   const sb = db();
-  const { data: detail } = await sb
-    .from("storefront_order_details")
-    .select(
-      "order_id, email, phone, customer_name, shipping_address, shipping_service, shipping_courier, shipping_etd, shipping_cost, discount_amount, subtotal, orders!inner(order_number, status, ordered_at, courier, tracking_number, gross_amount)",
-    )
-    .eq("access_token", token)
-    .eq("orders.order_number", orderNumber)
-    .maybeSingle();
+  const cols =
+    "order_id, email, phone, customer_name, shipping_address, shipping_service, shipping_courier, shipping_etd, shipping_cost, discount_amount, subtotal, orders!inner(order_number, status, ordered_at, courier, tracking_number, gross_amount)";
+  const query = (select: string) =>
+    sb.from("storefront_order_details").select(select).eq("access_token", token).eq("orders.order_number", orderNumber).maybeSingle();
+  // shipping_discount ada sejak migrasi 009; sebelum itu baca tanpa kolom tersebut.
+  let res = await query(`${cols}, shipping_discount`);
+  if (res.error) res = await query(cols);
+  const detail = res.data as unknown as
+    | {
+        order_id: string;
+        email: string;
+        phone: string;
+        customer_name: string | null;
+        shipping_address: unknown;
+        shipping_service: string | null;
+        shipping_courier: string | null;
+        shipping_etd: string | null;
+        shipping_cost: number | string;
+        shipping_discount?: number | string | null;
+        discount_amount: number | string | null;
+        subtotal: number | string;
+        orders: unknown;
+      }
+    | null;
   if (!detail) return null;
 
   // Batalkan otomatis jika sudah lewat batas bayar, sebelum ditampilkan.
@@ -206,6 +223,7 @@ export async function getOrderForCustomer(orderNumber: string, token: string): P
       service: detail.shipping_service ?? "",
       etd: detail.shipping_etd,
       cost: Number(detail.shipping_cost),
+      discount: Number(detail.shipping_discount ?? 0),
     },
     subtotal: Number(detail.subtotal),
     discount: Number(detail.discount_amount ?? 0),

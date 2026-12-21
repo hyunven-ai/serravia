@@ -21,7 +21,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     const { data, error } = await supabase
       .from("storefront_settings_public")
-      .select("branding, seo, integrations, navigation")
+      // "*" supaya kolom promotions (009) ikut terbaca bila sudah ada, tanpa error bila belum.
+      .select("*")
       .limit(1)
       .maybeSingle();
 
@@ -31,6 +32,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       seo: data.seo,
       integrations: data.integrations,
       navigation: data.navigation,
+      promotions: (data as { promotions?: unknown }).promotions,
     });
   } catch {
     return DEFAULT_SETTINGS;

@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { rupiah } from "@/lib/format";
-import { useBundleQuote } from "@/components/cart/use-bundle-quote";
+import { useCartQuote } from "@/components/cart/use-cart-quote";
+import { FreeShippingProgress } from "@/components/cart/free-shipping-progress";
+import { cartLinePrice, freeShippingFor, shippingSubsidy } from "@/lib/pricing";
 import { track } from "@/lib/analytics";
 
 type Destination = { id: string; label: string; zip: string };
@@ -19,8 +21,10 @@ const field =
 const label = "mb-1.5 block text-[13px] font-medium tracking-wide text-muted";
 
 export function CheckoutClient({ disabledReason }: { disabledReason: string | null }) {
-  const { items, subtotal, clear } = useCart();
-  const quote = useBundleQuote(items);
+  const { items, clear } = useCart();
+  const quote = useCartQuote(items);
+  const subtotal = quote.subtotal;
+  const freeShipping = freeShippingFor(quote.freeShipping, subtotal - quote.discount);
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -111,7 +115,9 @@ export function CheckoutClient({ disabledReason }: { disabledReason: string | nu
   }, [dest, cartKey, payloadItems, items.length, disabledReason]);
 
   const chosen = rates?.find((r) => `${r.courier}|${r.service}` === rateKey) ?? null;
-  const total = subtotal - quote.discount + (chosen?.cost ?? 0);
+  // Tampilan saja: database menghitung ulang harga, potongan look, dan gratis ongkir saat pesanan dibuat.
+  const shipDiscount = chosen ? shippingSubsidy(freeShipping, chosen.cost, chosen.courier, chosen.service) : 0;
+  const total = subtotal - quote.discount + (chosen?.cost ?? 0) - shipDiscount;
 
   if (items.length === 0 && !submitting) {
     return (
@@ -272,6 +278,8 @@ export function CheckoutClient({ disabledReason }: { disabledReason: string | nu
               {(rates ?? []).map((r) => {
                 const key = `${r.courier}|${r.service}`;
                 const on = key === rateKey;
+                const off = shippingSubsidy(freeShipping, r.cost, r.courier, r.service);
+                const pay = r.cost - off;
                 return (
                   <label
                     key={key}
@@ -302,18 +310,25 @@ export function CheckoutClient({ disabledReason }: { disabledReason: string | nu
                         </span>
                       </span>
                     </span>
-                    <span className="text-[15px]">{rupiah(r.cost)}</span>
+                    <span className="shrink-0 text-right text-[15px]">
+                      {off > 0 && <s className="block text-[12px] text-muted">{rupiah(r.cost)}</s>}
+                      <span className={off > 0 ? "font-medium text-[#5E8C61]" : undefined}>{pay === 0 ? "Gratis" : rupiah(pay)}</span>
+                    </span>
                   </label>
                 );
               })}
             </div>
           )}
           {rateError && <p className="mt-3 text-sm text-red-700">{rateError}</p>}
+          {freeShipping?.eligible && freeShipping.excludedServices.length > 0 && (rates ?? []).some((r) => shippingSubsidy(freeShipping, r.cost, r.courier, r.service) === 0) && (
+            <p className="mt-3 text-[13px] text-muted">Beberapa layanan kurir tidak termasuk promo gratis ongkir.</p>
+          )}
         </fieldset>
       </div>
 
       <aside className="h-fit rounded-2xl bg-card p-6 lg:sticky lg:top-28">
         <h2 className="mb-4 font-serif text-2xl">Ringkasan</h2>
+        <FreeShippingProgress fs={freeShipping} className="mb-4" />
         <ul className="mb-4 space-y-3">
           {items.map((i) => (
             <li key={i.variantId} className="grid grid-cols-[56px_1fr_auto] items-center gap-3 text-sm">
@@ -324,7 +339,12 @@ export function CheckoutClient({ disabledReason }: { disabledReason: string | nu
                   {i.variantName} · {i.qty}×
                 </span>
               </span>
-              <span>{rupiah(i.price * i.qty)}</span>
+              <span className="text-right">
+                <span className="block">{rupiah(i.price * i.qty)}</span>
+                {cartLinePrice(i).compareAt && (
+                  <s className="block text-[12px] text-muted">{rupiah((cartLinePrice(i).compareAt ?? 0) * i.qty)}</s>
+                )}
+              </span>
             </li>
           ))}
         </ul>
@@ -342,6 +362,12 @@ export function CheckoutClient({ disabledReason }: { disabledReason: string | nu
           <span>Ongkos kirim</span>
           <span>{chosen ? rupiah(chosen.cost) : "–"}</span>
         </div>
+        {shipDiscount > 0 && (
+          <div className="flex justify-between py-2 text-sm text-[#5E8C61]">
+            <span>Gratis ongkir</span>
+            <span>−{rupiah(shipDiscount)}</span>
+          </div>
+        )}
         <div className="flex justify-between py-2 text-sm text-muted">
           <span>Kode unik pembayaran</span>
           <span>+ Rp1–999</span>
