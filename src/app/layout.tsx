@@ -38,9 +38,11 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/" },
     icons: {
       icon: [
-        { url: "/brand/favicon-32.webp", sizes: "32x32", type: "image/webp" },
-        { url: "/brand/favicon-192.webp", sizes: "192x192", type: "image/webp" },
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/brand/favicon-48.png", sizes: "48x48", type: "image/png" },
+        { url: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" },
       ],
+      apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
     },
     openGraph: {
       type: "website",
