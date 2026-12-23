@@ -24,13 +24,14 @@ export function SiteFooter({
             {contact.address && <p className="mt-3 max-w-[24em] text-xs text-[#9A9288]">{contact.address}</p>}
           </div>
           <FooterCol title="Belanja" links={[["/koleksi", "Koleksi"], ["/lookbook", "Lookbook"], ["/try-on", "AI Fitting Room"]]} />
-          <FooterCol title="Bantuan" links={[["/bantuan#ukuran", "Panduan ukuran"], ["/bantuan#pengiriman", "Pengiriman"], ["/bantuan#retur", "Retur"]]} />
+          <FooterCol title="Bantuan" links={[["/bantuan#ukuran", "Panduan ukuran"], ["/bantuan#pengiriman", "Pengiriman"], ["/kebijakan-pengembalian", "Pengembalian & penukaran"]]} />
           {followLinks.length > 0 && <FooterCol title="Ikuti" links={followLinks} />}
         </div>
         <div className="mt-12 flex flex-wrap justify-between gap-3 border-t border-white/10 pt-5 text-[13px]">
           <span>© 2026 SERRAVIA</span>
           <span>
             <Link href="/kebijakan-privasi" className="hover:text-ivory">Kebijakan privasi</Link> ·{" "}
+            <Link href="/kebijakan-pengembalian" className="hover:text-ivory">Kebijakan pengembalian</Link> ·{" "}
             <Link href="/syarat" className="hover:text-ivory">Syarat</Link>
           </span>
         </div>

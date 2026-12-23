@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { SETTINGS_TAG } from "@/lib/site-settings";
+import { PAGES_TAG } from "@/lib/storefront-pages";
 import { TAXONOMY_TAG } from "@/lib/taxonomy";
 
 /**
@@ -22,5 +23,6 @@ export async function POST(req: NextRequest) {
   revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidateTag(SETTINGS_TAG, { expire: 0 });
   revalidateTag(TAXONOMY_TAG, { expire: 0 });
+  revalidateTag(PAGES_TAG, { expire: 0 });
   return NextResponse.json({ revalidated: true });
 }

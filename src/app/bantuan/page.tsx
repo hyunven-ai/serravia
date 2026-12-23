@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { fillPlaceholders, getReturnPolicyPage } from "@/lib/storefront-pages";
 
 export const metadata: Metadata = { title: "Bantuan", description: "Panduan ukuran, pengiriman, pembayaran, dan retur Serravia." };
 
@@ -10,7 +12,8 @@ const SIZES = [
   ["XL", "96–102", "78–84", "104–110"],
 ];
 
-export default function BantuanPage() {
+export default async function BantuanPage() {
+  const { page, policy, contact } = await getReturnPolicyPage();
   return (
     <section className="mx-auto max-w-[860px] px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,96px)]">
       <h1 className="mb-10 font-serif text-[clamp(40px,5.5vw,72px)] leading-[1.02]">Bantuan</h1>
@@ -30,8 +33,11 @@ export default function BantuanPage() {
       <h2 id="pembayaran" className="mb-3 font-serif text-3xl">Pembayaran</h2>
       <p className="mb-12 text-muted">Pembayaran dengan QRIS (semua aplikasi bank dan e-wallet) atau transfer bank. Pesanan diproses setelah pembayaran terkonfirmasi.</p>
 
-      <h2 id="retur" className="mb-3 font-serif text-3xl">Retur</h2>
-      <p className="text-muted">Kebijakan retur akan diumumkan sebelum peluncuran. Hubungi concierge@serravia.id untuk pertanyaan.</p>
+      <h2 id="retur" className="mb-3 font-serif text-3xl">Pengembalian dan penukaran</h2>
+      <p className="text-muted">
+        {fillPlaceholders(page.summary, policy, contact, "plain")}{" "}
+        <Link href="/kebijakan-pengembalian" className="text-ink underline underline-offset-4 hover:text-gold">Baca kebijakan pengembalian</Link>
+      </p>
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { CompareSlider } from "@/components/home/compare-slider";
 import { LookRunway } from "@/components/looks/look-runway";
 import { getLooks } from "@/lib/looks";
 import { getSiteSettings } from "@/lib/site-settings";
+import { RETURN_POLICY_SLUG, getReturnPolicyPage, returnPolicyJsonLd } from "@/lib/storefront-pages";
 import { canOptimize } from "@/lib/image-src";
 
 const WORDS = ["Linen", "Sutra mentah", "Potongan atelier", "Kasmir lembut", "Coba dengan AI"];
@@ -28,11 +29,12 @@ function renderHeroTitle(title: string) {
 }
 
 export default async function HomePage() {
-  const [products, looks, settings, collections] = await Promise.all([
+  const [products, looks, settings, collections, { policy: returnPolicy }] = await Promise.all([
     getCatalog(),
     getLooks(),
     getSiteSettings(),
     getCollections(),
+    getReturnPolicyPage(),
   ]);
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   const homeRails = collections
@@ -65,6 +67,7 @@ export default async function HomePage() {
       logo: `${SITE_URL}/brand/serravia-logo@2x.webp`,
       ...(sameAs.length > 0 ? { sameAs } : {}),
       ...(contact.email ? { email: contact.email } : {}),
+      hasMerchantReturnPolicy: returnPolicyJsonLd(returnPolicy, `${SITE_URL}/${RETURN_POLICY_SLUG}`),
     },
     {
       "@context": "https://schema.org",

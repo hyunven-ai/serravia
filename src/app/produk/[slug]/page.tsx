@@ -9,6 +9,7 @@ import { ProductForm } from "@/components/product/product-form";
 import { ProductRail } from "@/components/product/product-rail";
 import { FreeShippingNote } from "@/components/product/free-shipping-note";
 import { getSiteSettings } from "@/lib/site-settings";
+import { fillPlaceholders, getReturnPolicyPage } from "@/lib/storefront-pages";
 
 export async function generateStaticParams() {
   const products = await getCatalog();
@@ -51,8 +52,15 @@ function ProductSkeleton() {
 
 async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">["params"] }) {
   const { slug } = await params;
-  const [product, allProducts, taxonomy, settings] = await Promise.all([getProduct(slug), getCatalog(), getTaxonomy(), getSiteSettings()]);
+  const [product, allProducts, taxonomy, settings, returns] = await Promise.all([
+    getProduct(slug),
+    getCatalog(),
+    getTaxonomy(),
+    getSiteSettings(),
+    getReturnPolicyPage(),
+  ]);
   if (!product) notFound();
+  const finalSale = product.badges.includes("FINAL SALE");
   const others = allProducts.filter((p) => p.id !== product.id).slice(0, 8);
   const [main, ...rest] = product.images;
 
@@ -119,6 +127,11 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
             <span className="text-ink">{product.name}</span>
           </nav>
           <h1 className="mb-3 font-serif text-[clamp(32px,3.6vw,46px)] leading-[1.08]">{product.name}</h1>
+          {finalSale && (
+            <p className="mb-3 text-[13px] text-muted">
+              <strong className="font-medium text-ink">Final Sale.</strong> Tidak dapat ditukar atau dikembalikan, kecuali rusak atau salah kirim.
+            </p>
+          )}
           <ProductForm product={product} sizeOrder={taxonomy.sizes} colorSwatches={taxonomy.colors} />
           <div className="mt-8">
             <Details title="Cerita produk" open>{product.story}</Details>
@@ -139,6 +152,14 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
             <Details title="Pengiriman dan pembayaran">
               Dikirim dari Jakarta Utara. Ongkir dihitung otomatis saat checkout. Pembayaran dengan QRIS atau transfer bank.
               <FreeShippingNote fs={settings.promotions.freeShipping} />
+            </Details>
+            <Details title="Pengembalian dan penukaran">
+              {finalSale
+                ? "Produk Final Sale tidak dapat ditukar atau dikembalikan, kecuali rusak atau salah kirim."
+                : fillPlaceholders(returns.page.summary, returns.policy, returns.contact, "plain")}{" "}
+              <Link href="/kebijakan-pengembalian" className="text-ink underline underline-offset-4 hover:text-gold">
+                Lihat kebijakan pengembalian
+              </Link>
             </Details>
           </div>
         </div>

@@ -386,7 +386,8 @@ export function CheckoutClient({ disabledReason }: { disabledReason: string | nu
         </button>
         <p className="mt-3 text-center text-[12px] leading-relaxed text-muted">
           Stok disimpan untuk Anda sampai batas waktu pembayaran. Dengan memesan, Anda menyetujui{" "}
-          <Link href="/syarat" className="underline">syarat</Link> dan{" "}
+          <Link href="/syarat" className="underline">syarat</Link>,{" "}
+          <Link href="/kebijakan-pengembalian" className="underline">kebijakan pengembalian</Link>, dan{" "}
           <Link href="/kebijakan-privasi" className="underline">kebijakan privasi</Link>.
         </p>
       </aside>
