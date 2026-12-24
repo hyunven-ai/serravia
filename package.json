@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "telegram:tes": "node --env-file=.env.local scripts/tes-telegram.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

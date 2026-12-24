@@ -79,6 +79,16 @@ Catatan:
   Pesanan yang tidak dibayar sampai `PAYMENT_TTL_MINUTES` batal otomatis dan stok kembali.
 - Ongkir: RajaOngkir (Komerce), tarif di-cache 24 jam di `shipping_rate_cache`, pencarian alamat di-cache 7 hari.
 
+## Notifikasi pesanan ke Telegram
+
+1. Di Telegram, buka @BotFather, kirim `/newbot`, lalu salin tokennya ke `TELEGRAM_BOT_TOKEN` di `.env.local`.
+2. Buka bot baru itu dan tekan **Start**, lalu jalankan `npm run telegram:tes`. Salin chat ID yang muncul ke `TELEGRAM_CHAT_ID`.
+3. Jalankan `npm run telegram:tes` sekali lagi: pesan tes harus masuk ke Telegram.
+4. Isi variabel yang sama di Vercel (proyek Serravia, Production), tambah `TOKOL_ADMIN_URL`, lalu redeploy.
+
+Notifikasi dikirim saat pesanan dibuat (belum tentu sudah dibayar). Bila Telegram gangguan, checkout tetap
+berhasil dan kegagalannya tercatat di log server dengan awalan `[telegram]`.
+
 ## Lookbook "Coba Look-nya" (Tahap 6a)
 
 - Look diatur di Tokol > Website Serravia > Lookbook: foto model, titik busana (klik di foto), diskon bundel.

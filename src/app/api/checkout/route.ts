@@ -1,8 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { checkoutSchema, CheckoutError, placeOrder } from "@/lib/orders";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { notifyNewOrder } from "@/lib/telegram";
 
 /** POST /api/checkout — buat pesanan (status menunggu pembayaran) dan reservasi stok. */
 export async function POST(req: NextRequest) {
@@ -18,6 +19,8 @@ export async function POST(req: NextRequest) {
     const order = await placeOrder(parsed.data);
     // Stok berubah: perbarui katalog (jumlah tersedia) di permintaan berikutnya.
     revalidateTag(CATALOG_TAG, "max");
+    // Dikirim setelah respons, jadi pembeli tidak menunggu Telegram.
+    after(() => notifyNewOrder(order.orderNumber));
     return NextResponse.json(order, { status: 201 });
   } catch (e) {
     if (e instanceof CheckoutError) return NextResponse.json({ error: e.message }, { status: e.status });
