@@ -81,7 +81,7 @@ export function SiteHeader({
             </svg>
           </button>
 
-          <Link href="/" className="flex items-center gap-3 justify-self-center" aria-label="Serravia beranda">
+          <Link href="/" className="flex items-center gap-2 justify-self-center sm:gap-3" aria-label="Serravia beranda">
             <Image src="/brand/serravia-mark@2x.webp" alt="" width={27} height={40} priority className="h-9 w-auto lg:h-10" />
             <Image src="/brand/serravia-wordmark@2x.webp" alt="SERRAVIA" width={126} height={18} priority className="h-[16px] w-auto lg:h-[18px]" />
           </Link>
@@ -99,7 +99,7 @@ export function SiteHeader({
               </svg>
             </button>
 
-            <Link href="/wishlist" className="relative grid size-10 place-items-center rounded-full hover:bg-stone" aria-label={`Wishlist, ${wishlist.length} barang`}>
+            <Link href="/wishlist" className="relative grid size-10 place-items-center rounded-full hover:bg-stone max-[359px]:hidden" aria-label={`Wishlist, ${wishlist.length} barang`}>
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M12 20.3s-7-4.5-9.2-8.4C1.2 9 2.7 5.5 6 5.1c2-.2 3.7.8 4.6 2.1h2.8c.9-1.3 2.6-2.3 4.6-2.1 3.3.4 4.8 3.9 3.2 6.8-2.2 3.9-9.2 8.4-9.2 8.4Z" />
               </svg>
@@ -118,7 +118,8 @@ export function SiteHeader({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="relative hidden size-10 place-items-center rounded-full hover:bg-stone lg:grid"
+              data-cart-target
+              className="relative grid size-10 place-items-center rounded-full hover:bg-stone"
               aria-label={`Keranjang, ${count} barang`}
             >
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -126,7 +127,7 @@ export function SiteHeader({
                 <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
               </svg>
               {count > 0 && (
-                <span className="absolute right-1 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[11px] text-white">
+                <span key={count} className="animate-badge absolute right-1 top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[11px] text-white">
                   {count}
                 </span>
               )}

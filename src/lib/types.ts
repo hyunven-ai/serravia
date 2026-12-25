@@ -25,6 +25,10 @@ export type Product = {
   material: string | null;
   care: string | null;
   fitNotes: string | null;
+  /** Tabel ukuran dari Tokol > Website Serravia. */
+  sizeChart?: { columns: string[]; rows: string[][] } | null;
+  /** Gambar panduan ukuran: hanya tampil di "Panduan ukuran", tidak di galeri. */
+  sizeGuideImage?: string | null;
   badges: string[];
   images: string[];
   /** Harga terendah yang dibayar (setelah diskon). */

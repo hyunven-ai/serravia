@@ -13,7 +13,7 @@
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; scroll-padding-top: 88px; }
 body { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-sans); overflow-x: clip; }
 :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
 
@@ -27,6 +27,38 @@ body { background: var(--color-ivory); color: var(--color-ink); font-family: var
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .animate-hero-zoom { animation: hero-zoom 14s var(--ease-editorial) both; }
 .animate-rise { animation: rise 0.9s var(--ease-editorial) both; }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes badge { from { transform: scale(.5); } 60% { transform: scale(1.18); } to { transform: none; } }
+.animate-fade { animation: fade 0.45s var(--ease-editorial) both; }
+.animate-badge { animation: badge 0.45s var(--ease-editorial); }
+
+/* Muncul lembut mengikuti gulir. Murni CSS: tanpa JavaScript, dan browser yang belum mendukung
+   langsung menampilkan isinya. Jangan dipasang di dalam elemen overflow hidden/auto. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes reveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    @keyframes reveal-photo { from { clip-path: inset(14% 0 0 0 round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } }
+    .reveal, .reveal-grid > * { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry min(70%, 260px); }
+    .reveal-photo { animation: reveal-photo linear both; animation-timeline: view(); animation-range: entry 0% cover 32%; }
+  }
+}
+
+/* Dialog foto dan panduan ukuran: memudar masuk dan keluar */
+.soft-dialog { opacity: 0; transform: translateY(12px); transition: opacity .35s var(--ease-editorial), transform .45s var(--ease-editorial), overlay .45s allow-discrete, display .45s allow-discrete; }
+.soft-dialog::backdrop { background: rgb(28 25 23 / 0); transition: background .35s, overlay .45s allow-discrete, display .45s allow-discrete; }
+.soft-dialog[open] { opacity: 1; transform: none; }
+.soft-dialog[open]::backdrop { background: rgb(28 25 23 / .45); }
+@starting-style {
+  .soft-dialog[open] { opacity: 0; transform: translateY(12px); }
+  .soft-dialog[open]::backdrop { background: rgb(28 25 23 / 0); }
+}
+html:has(dialog[open]) { overflow: hidden; }
+
+/* Accordion halaman produk membuka dengan tinggi yang bergerak halus */
+.product-details { interpolate-size: allow-keywords; }
+.product-details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .45s var(--ease-editorial), opacity .35s, content-visibility .45s allow-discrete; }
+.product-details[open]::details-content { height: auto; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

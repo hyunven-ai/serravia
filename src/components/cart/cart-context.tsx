@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
+import { flyToCart } from "@/lib/motion";
 
 export type CartItem = {
   variantId: string;
@@ -24,7 +25,8 @@ type CartState = {
   subtotal: number;
   open: boolean;
   setOpen: (open: boolean) => void;
-  add: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  /** flyFrom: foto yang "terbang" ke ikon keranjang sebelum laci keranjang terbuka. */
+  add: (item: Omit<CartItem, "qty">, qty?: number, flyFrom?: Element | null) => void;
   setQty: (variantId: string, qty: number) => void;
   /** Kosongkan keranjang (setelah pesanan berhasil dibuat). */
   clear: () => void;
@@ -64,13 +66,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, loaded]);
 
-  const add = useCallback((item: Omit<CartItem, "qty">, qty = 1) => {
+  const add = useCallback((item: Omit<CartItem, "qty">, qty = 1, flyFrom?: Element | null) => {
     setItems((prev) => {
       const found = prev.find((i) => i.variantId === item.variantId);
       if (found) return prev.map((i) => (i === found ? { ...i, qty: i.qty + qty } : i));
       return [...prev, { ...item, qty }];
     });
-    setOpen(true);
+    if (flyFrom) void flyToCart(flyFrom).then(() => setOpen(true));
+    else setOpen(true);
     track("add_to_cart", {
       variant_id: item.variantId,
       value: item.price * qty,

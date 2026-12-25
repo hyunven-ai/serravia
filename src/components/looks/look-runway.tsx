@@ -249,7 +249,7 @@ function CompleteLookPanel({ look, focus, onClose }: { look: Look; focus: string
   const addOne = (it: LookItem) => {
     const v = it.product.variants.find((x) => x.id === choice[it.product.id]);
     if (!v) return;
-    add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, basePrice: v.basePrice, compareAt: it.product.compareAtPrice, image: it.product.images[0] ?? look.image });
+    add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, basePrice: v.basePrice, compareAt: it.product.compareAtPrice, image: v.imageUrl ?? it.product.images[0] ?? look.image });
     setOpen(false);
     setAdded(it.product.id);
   };
@@ -257,7 +257,7 @@ function CompleteLookPanel({ look, focus, onClose }: { look: Look; focus: string
   const addAll = () => {
     track("look_add_all", { look_slug: look.slug, value: total - discount, quantity: lines.length });
     for (const { it, v } of lines) {
-      if (v) add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, basePrice: v.basePrice, compareAt: it.product.compareAtPrice, image: it.product.images[0] ?? look.image });
+      if (v) add({ variantId: v.id, slug: it.product.slug, name: it.product.name, variantName: v.name, price: v.price, basePrice: v.basePrice, compareAt: it.product.compareAtPrice, image: v.imageUrl ?? it.product.images[0] ?? look.image });
     }
     onClose();
     setOpen(true);

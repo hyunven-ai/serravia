@@ -303,7 +303,7 @@ export function ProductGrid({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 md:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
+          <div className="reveal-grid grid grid-cols-2 gap-x-3.5 gap-y-8 md:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
             {shown.map((p, i) => (
               <ProductCard key={p.id} product={p} priority={i < 4} colorSwatches={taxonomy?.colors} sizeOrder={taxonomy?.sizes} />
             ))}

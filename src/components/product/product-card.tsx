@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRef } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { priceDisplay } from "@/lib/pricing";
 import { resolveColorSwatch, sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
@@ -23,6 +24,7 @@ export function ProductCard({
   sizeOrder?: string[];
 }) {
   const { add } = useCart();
+  const photo = useRef<HTMLAnchorElement>(null);
   const firstColor = product.variants.map((v) => attr(v, "Warna")).find(Boolean);
   const quickVariants = product.variants.filter((v) => attr(v, "Warna") === firstColor);
   const orderedSizes = sortSizes(
@@ -43,7 +45,7 @@ export function ProductCard({
   return (
     <article className="group">
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone">
-        <Link href={`/produk/${product.slug}`} aria-label={product.name} className="absolute inset-0">
+        <Link ref={photo} href={`/produk/${product.slug}`} aria-label={product.name} className="absolute inset-0">
           {img1 && (
             <Image
               src={img1}
@@ -62,7 +64,7 @@ export function ProductCard({
               fill
               unoptimized={!canOptimize(img2)}
               sizes="(max-width: 640px) 48vw, 360px"
-              className="object-cover opacity-0 transition-opacity duration-700 ease-editorial group-hover:opacity-100"
+              className="object-cover opacity-0 transition-[opacity,scale] duration-[700ms,1200ms] ease-editorial group-hover:scale-[1.04] group-hover:opacity-100"
             />
           )}
         </Link>
@@ -89,7 +91,8 @@ export function ProductCard({
                 key={v.id}
                 disabled={v.available < 1}
                 onClick={() =>
-                  add({
+                  add(
+                    {
                     variantId: v.id,
                     slug: product.slug,
                     name: product.name,
@@ -97,8 +100,11 @@ export function ProductCard({
                     price: v.price,
                     basePrice: v.basePrice,
                     compareAt: product.compareAtPrice,
-                    image: img1 ?? "",
-                  })
+                    image: v.imageUrl ?? img1 ?? "",
+                    },
+                    1,
+                    photo.current,
+                  )
                 }
                 className="h-9 min-w-10 rounded-lg border border-line bg-white text-[13px] hover:border-ink disabled:opacity-35"
                 aria-label={`Tambah ${product.name} ukuran ${attr(v, "Ukuran")}`}

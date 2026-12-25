@@ -16,6 +16,7 @@ type CatalogRow = {
   material: string | null;
   care: string | null;
   fit_notes: string | null;
+  size_chart?: { columns?: string[]; rows?: string[][]; image_url?: string | null } | null;
   badges: string[] | null;
   image_urls: string[] | null;
   price_from: number | string | null;
@@ -68,6 +69,7 @@ function toProduct(r: CatalogRow, stock: Map<string, number>): Product {
   });
   const salePercent = Number(r.sale_percent ?? 0);
   const onSale = Boolean(r.sale_active) && salePercent > 0 && variants.some((v) => v.price < v.basePrice);
+  const sizeGuideImage = r.size_chart?.image_url || null;
   return {
     id: r.product_id,
     slug: r.slug,
@@ -78,8 +80,12 @@ function toProduct(r: CatalogRow, stock: Map<string, number>): Product {
     material: r.material,
     care: r.care,
     fitNotes: r.fit_notes,
+    sizeChart: r.size_chart?.columns?.length && r.size_chart.rows?.length
+      ? { columns: r.size_chart.columns, rows: r.size_chart.rows }
+      : null,
+    sizeGuideImage,
     badges: r.badges ?? [],
-    images: r.image_urls ?? [],
+    images: (r.image_urls ?? []).filter((src) => src !== sizeGuideImage),
     priceFrom: variants.length ? Math.min(...variants.map((v) => v.price)) : Number(r.price_from ?? 0),
     compareAtPrice: r.compare_at_price == null ? null : Number(r.compare_at_price),
     sale: onSale ? { percent: salePercent, startsAt: r.sale_starts_at ?? null, endsAt: r.sale_ends_at ?? null } : null,

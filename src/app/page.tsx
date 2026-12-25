@@ -158,7 +158,7 @@ export default async function HomePage() {
 
       {/* Pembuka Editorial 2x2 gaya Uniqlo */}
       <section className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] pt-[clamp(48px,7vw,96px)]">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="reveal mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 text-[12px] font-medium uppercase tracking-[0.16em] text-gold">Koleksi Perdana</p>
             <h2 className="font-serif text-[clamp(34px,4.5vw,56px)] leading-[1.04]">
@@ -203,7 +203,7 @@ export default async function HomePage() {
             <Link
               key={`${tile.title}-${idx}`}
               href={tile.href}
-              className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone"
+              className="reveal-photo group relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone"
             >
               <Image
                 src={tile.image}
@@ -244,7 +244,7 @@ export default async function HomePage() {
 
       {/* AI Fitting Room */}
       <section className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] pb-[clamp(64px,9vw,120px)]">
-        <div className="grid overflow-hidden rounded-[28px] bg-ink text-[#EEE8DD] lg:grid-cols-2">
+        <div className="reveal grid overflow-hidden rounded-[28px] bg-ink text-[#EEE8DD] lg:grid-cols-2">
           <div className="p-[clamp(32px,6vw,80px)]">
             <h2 className="font-serif text-[clamp(34px,4.4vw,56px)] leading-[1.05] text-ivory">
               AI Fitting Room, <em className="text-gold">coba sebelum membeli.</em>
@@ -286,7 +286,7 @@ export default async function HomePage() {
       </div>
 
       <section className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,96px)]">
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="reveal-grid grid gap-5 md:grid-cols-3">
           {[
             ["Material alami", "Linen, sutra, dan kasmir yang dipilih untuk iklim tropis."],
             ["Stok selalu akurat", "Satu stok untuk website dan semua marketplace, diperbarui real-time."],

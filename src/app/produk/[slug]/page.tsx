@@ -1,15 +1,34 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCatalog, getProduct } from "@/lib/catalog";
 import { getTaxonomy, mapCategoryFallback } from "@/lib/taxonomy";
 import { ProductForm } from "@/components/product/product-form";
+import { ProductGallery } from "@/components/product/product-gallery";
+import { ProductSelectionProvider } from "@/components/product/product-selection";
+import { SizeGuide } from "@/components/product/size-guide";
+import { SizeTableView } from "@/components/product/size-table";
 import { ProductRail } from "@/components/product/product-rail";
 import { FreeShippingNote } from "@/components/product/free-shipping-note";
+import { getImageRatio } from "@/lib/image-ratio";
+import { parseStory, tidyCase } from "@/lib/product-story";
 import { getSiteSettings } from "@/lib/site-settings";
 import { fillPlaceholders, getReturnPolicyPage } from "@/lib/storefront-pages";
+
+/** Paragraf cerita saja, tanpa baris atribut dan ukuran, untuk mesin pencari. */
+function plainStory(story: string): string {
+  return parseStory(story).paragraphs.join(" ") || story;
+}
+
+/** Bentuk bingkai galeri: rasio yang paling sering dipakai foto produk ini (seri = foto yang lebih awal). */
+function commonRatio(list: (number | undefined)[]): number {
+  const known = list.filter((r): r is number => r !== undefined);
+  if (!known.length) return 0.8;
+  const count = (r: number) => known.filter((x) => Math.abs(x - r) < 0.03).length;
+  const best = known.reduce((a, b) => (count(b) > count(a) ? b : a));
+  return Math.min(1.1, Math.max(0.7, best));
+}
 
 export async function generateStaticParams() {
   const products = await getCatalog();
@@ -23,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/produk/[slug]">):
   if (!p) return { title: "Produk tidak ditemukan" };
   return {
     title: p.seoTitle ?? p.name,
-    description: p.seoDescription ?? p.story.slice(0, 155),
+    description: p.seoDescription ?? plainStory(p.story).slice(0, 155),
     alternates: { canonical: `/produk/${p.slug}` },
     openGraph: { images: p.images.slice(0, 1) },
   };
@@ -62,7 +81,20 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
   if (!product) notFound();
   const finalSale = product.badges.includes("FINAL SALE");
   const others = allProducts.filter((p) => p.id !== product.id).slice(0, 8);
-  const [main, ...rest] = product.images;
+
+  const story = parseStory(product.story);
+  const sizeTable = product.sizeChart ?? story.sizes;
+  // Form Tokol bisa mengisi catatan ukuran dengan baris yang sama seperti tabel; jangan tampil dua kali.
+  const fitNotes = product.fitNotes && !(sizeTable && story.sizeLines.includes(product.fitNotes.trim())) ? product.fitNotes : null;
+
+  const colorPhotos = product.variants.map((v) => v.imageUrl).filter((src): src is string => Boolean(src));
+  const photos = [...new Set([...product.images, ...colorPhotos, ...(product.sizeGuideImage ? [product.sizeGuideImage] : [])])];
+  const ratios = Object.fromEntries(
+    (await Promise.all(photos.map(async (src) => [src, await getImageRatio(src)] as const))).filter(
+      (entry): entry is readonly [string, number] => entry[1] !== null,
+    ),
+  );
+  const stageRatio = commonRatio([...new Set([...product.images, ...colorPhotos])].map((src) => ratios[src]));
 
   const fallbackCat = mapCategoryFallback(product.category);
   const targetSlug = product.primaryCategorySlug || fallbackCat.slug;
@@ -82,7 +114,7 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
       "@type": "Product",
       name: product.name,
       image: product.images,
-      description: product.story,
+      description: plainStory(product.story),
       brand: { "@type": "Brand", name: "SERRAVIA" },
       offers: {
         "@type": "AggregateOffer",
@@ -106,17 +138,9 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <ProductSelectionProvider key={product.id} product={product}>
       <section className="mx-auto grid max-w-[1320px] items-start gap-[clamp(24px,5vw,72px)] px-[clamp(16px,4vw,48px)] py-10 lg:grid-cols-[1.2fr_1fr]">
-        <div className="grid grid-cols-2 gap-3">
-          {main && (
-            <Image src={main} alt={product.name} width={900} height={1125} priority sizes="(max-width: 1024px) 100vw, 55vw"
-              className="col-span-2 aspect-[4/5] w-full rounded-2xl object-cover" />
-          )}
-          {rest.map((src, i) => (
-            <Image key={src + i} src={src} alt={`${product.name}, foto ${i + 2}`} width={450} height={600} sizes="(max-width: 1024px) 50vw, 28vw"
-              className="aspect-[3/4] w-full rounded-2xl object-cover" />
-          ))}
-        </div>
+        <ProductGallery name={product.name} images={product.images} ratios={ratios} stageRatio={stageRatio} />
 
         <div className="lg:sticky lg:top-24">
           <nav aria-label="Breadcrumb" className="mb-2 text-[13px] text-muted">
@@ -132,13 +156,41 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
               <strong className="font-medium text-ink">Final Sale.</strong> Tidak dapat ditukar atau dikembalikan, kecuali rusak atau salah kirim.
             </p>
           )}
-          <ProductForm product={product} sizeOrder={taxonomy.sizes} colorSwatches={taxonomy.colors} />
+          <ProductForm
+            product={product}
+            sizeOrder={taxonomy.sizes}
+            colorSwatches={taxonomy.colors}
+            sizeGuide={
+              <SizeGuide
+                table={sizeTable}
+                image={product.sizeGuideImage ?? null}
+                imageRatio={product.sizeGuideImage ? (ratios[product.sizeGuideImage] ?? null) : null}
+              />
+            }
+          />
           <div className="mt-8">
-            <Details title="Cerita produk" open>{product.story}</Details>
-            {product.fitNotes && <Details title="Ukuran dan potongan">{product.fitNotes}</Details>}
+            <Details title="Cerita produk" open>
+              {story.paragraphs.map((p, i) => <p key={i} className="mb-3 last:mb-0">{p}</p>)}
+              {story.specs.length > 0 && (
+                <dl className="mt-4 grid grid-cols-[minmax(110px,auto)_1fr] gap-x-6 gap-y-2.5">
+                  {story.specs.map((s) => (
+                    <div key={s.label} className="contents">
+                      <dt>{s.label}</dt>
+                      <dd className="text-ink">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </Details>
+            {(sizeTable || fitNotes) && (
+              <Details title="Ukuran dan potongan">
+                {sizeTable && <SizeTableView table={sizeTable} />}
+                {fitNotes && <p className={sizeTable ? "mt-3" : undefined}>{fitNotes}</p>}
+              </Details>
+            )}
             {(product.material || effectiveCare || linkedMaterial) && (
               <Details title="Bahan dan perawatan">
-                <span>{[product.material, effectiveCare].filter(Boolean).join(". ")}</span>
+                <span>{[product.material && tidyCase(product.material), effectiveCare].filter(Boolean).join(". ")}</span>
                 {linkedMaterial && (
                   <Link
                     href={`/koleksi?material=${encodeURIComponent(linkedMaterial.slug)}`}
@@ -164,6 +216,7 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
           </div>
         </div>
       </section>
+      </ProductSelectionProvider>
       {others.length > 0 && (
         <section className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,48px)] py-[clamp(48px,7vw,96px)]">
           <ProductRail products={others} title="Lengkapi tampilan" />
@@ -175,11 +228,11 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
 
 function Details({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details open={open} className="group border-t border-line py-4 last:border-b">
+    <details open={open} className="product-details group border-t border-line py-4 last:border-b">
       <summary className="flex cursor-pointer list-none justify-between font-medium after:text-muted after:content-['+'] group-open:after:content-['–']">
         {title}
       </summary>
-      <p className="mt-2.5 text-[15px] text-muted">{children}</p>
+      <div className="pt-2.5 text-[15px] leading-relaxed text-muted">{children}</div>
     </details>
   );
 }

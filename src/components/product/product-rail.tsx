@@ -25,7 +25,7 @@ export function ProductRail({
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+      <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 className="font-serif text-[clamp(34px,4.4vw,56px)] leading-[1.05]">{title}</h2>
           {description && <p className="mt-2 max-w-[34em] text-muted">{description}</p>}
@@ -48,11 +48,13 @@ export function ProductRail({
           </button>
         ))}
       </div>
+      <div className="reveal">
       <div ref={ref} className="rail auto-cols-[72vw] sm:auto-cols-[clamp(240px,27vw,360px)]" tabIndex={0} aria-label={title}
         onKeyDown={(e) => { if (e.key === "ArrowRight") scroll(1); if (e.key === "ArrowLeft") scroll(-1); }}>
         {shown.map((p, i) => (
           <ProductCard key={p.id} product={p} priority={i < 2} />
         ))}
+      </div>
       </div>
     </div>
   );
