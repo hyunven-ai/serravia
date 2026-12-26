@@ -47,10 +47,11 @@ export const DEFAULT_MATERIALS: TaxonomyMaterial[] = [
 
 export const DEFAULT_SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "All Size", "All"];
 
-/** Peta fallback warna bawaan kecil (PRD 7). Nilai lain tanpa bulatan bila belum diisi di Tokol. */
+/** Peta fallback warna bawaan kecil (PRD 7), dicocokkan dengan bulatan warna di foto produk. Nilai lain tanpa bulatan bila belum diisi di Tokol. */
 const DEFAULT_COLOR_HEX: Record<string, string> = {
   hitam: "#1C1917",
   black: "#1C1917",
+  "putih bw": "#F0E6DA",
   putih: "#FAF9F6",
   white: "#FAF9F6",
   ivory: "#F7F4EC",
@@ -59,8 +60,13 @@ const DEFAULT_COLOR_HEX: Record<string, string> = {
   krem: "#EAE2D6",
   cream: "#EAE2D6",
   espresso: "#3B2820",
-  navy: "#1F2A44",
-  abu: "#9E9B95",
+  navy: "#1C2238",
+  maroon: "#5D1721",
+  bata: "#61201C",
+  salem: "#DE8871",
+  coklat: "#CAA988",
+  coffee: "#3B271E",
+  abu: "#696461",
   grey: "#9E9B95",
   gray: "#9E9B95",
 };

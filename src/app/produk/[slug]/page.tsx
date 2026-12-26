@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCatalog, getProduct } from "@/lib/catalog";
 import { getTaxonomy, mapCategoryFallback } from "@/lib/taxonomy";
+import { ColorSelector } from "@/components/product/color-selector";
 import { ProductForm } from "@/components/product/product-form";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductSelectionProvider } from "@/components/product/product-selection";
@@ -58,7 +59,7 @@ export default function ProductPage({ params }: PageProps<"/produk/[slug]">) {
 
 function ProductSkeleton() {
   return (
-    <section className="mx-auto grid max-w-[1320px] items-start gap-[clamp(24px,5vw,72px)] px-[clamp(16px,4vw,48px)] py-10 lg:grid-cols-[1.2fr_1fr]">
+    <section className="mx-auto grid max-w-[1320px] items-start gap-[clamp(24px,5vw,72px)] px-[clamp(16px,4vw,48px)] py-6 md:grid-cols-[1.1fr_1fr] md:py-10 lg:grid-cols-[1.2fr_1fr]">
       <div className="aspect-[4/5] w-full animate-pulse rounded-2xl bg-card" />
       <div className="space-y-4">
         <div className="h-4 w-32 animate-pulse rounded bg-card" />
@@ -139,10 +140,13 @@ async function ProductDetails({ params }: { params: PageProps<"/produk/[slug]">[
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ProductSelectionProvider key={product.id} product={product}>
-      <section className="mx-auto grid max-w-[1320px] items-start gap-[clamp(24px,5vw,72px)] px-[clamp(16px,4vw,48px)] py-10 lg:grid-cols-[1.2fr_1fr]">
-        <ProductGallery name={product.name} images={product.images} ratios={ratios} stageRatio={stageRatio} />
+      <section className="mx-auto grid max-w-[1320px] items-start gap-[clamp(24px,5vw,72px)] px-[clamp(16px,4vw,48px)] py-6 md:grid-cols-[1.1fr_1fr] md:py-10 lg:grid-cols-[1.2fr_1fr]">
+        <div className="min-w-0">
+          <ProductGallery name={product.name} images={product.images} ratios={ratios} stageRatio={stageRatio} />
+          <ColorSelector product={product} colorSwatches={taxonomy.colors} variant="mobile" />
+        </div>
 
-        <div className="lg:sticky lg:top-24">
+        <div className="min-w-0 md:sticky md:top-24">
           <nav aria-label="Breadcrumb" className="mb-2 text-[13px] text-muted">
             <Link href="/" className="hover:text-ink">Beranda</Link>
             {" / "}

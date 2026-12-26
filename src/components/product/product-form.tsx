@@ -5,8 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { track } from "@/lib/analytics";
 import { priceDisplay } from "@/lib/pricing";
-import { resolveColorSwatch, sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
+import { sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
 import { attr, type Product, type Variant } from "@/lib/types";
+import { ColorSelector } from "./color-selector";
 import { PriceTag } from "./price-tag";
 import { useProductSelection } from "./product-selection";
 
@@ -28,7 +29,7 @@ export function ProductForm({
     const raw = [...new Set(product.variants.map((v) => attr(v, "Warna")).filter(Boolean))] as string[];
     return sortColors(raw, colorSwatches);
   }, [product, colorSwatches]);
-  const { color, setColor, setPeek, colorPhoto } = useProductSelection();
+  const { color, colorPhoto } = useProductSelection();
   const [pickedSize, setPickedSize] = useState<string | null>(null);
   const [live, setLive] = useState<Record<string, number> | null>(null);
 
@@ -59,11 +60,8 @@ export function ProductForm({
   // Hanya ada satu ukuran (mis. All Size): langsung terpilih.
   const size = sizes.length === 1 ? sizes[0] : pickedSize && sizes.includes(pickedSize) ? pickedSize : null;
   const sizeInStock = (s: string) => inColor.some((v) => sizeOf(v) === s && stockOf(v.id) > 0);
-  const colorInStock = (c: string) => product.variants.some((v) => attr(v, "Warna") === c && stockOf(v.id) > 0);
   const needsColor = colors.length > 0 && !color;
   const selected = needsColor || !size ? undefined : inColor.find((v) => sizeOf(v) === size);
-  const swatches = colors.map((c) => resolveColorSwatch(c, colorSwatches).hex);
-  const showDots = swatches.every(Boolean);
   const missing = needsColor ? "warna" : "ukuran";
   const stock = selected ? stockOf(selected.id) : null;
 
@@ -79,29 +77,7 @@ export function ProductForm({
         </p>
       )}
 
-      {colors.length > 0 && (
-        <fieldset className="mt-7">
-          <legend className="mb-2.5 text-sm">
-            Warna{color ? <>: <b className="font-medium">{color}</b></> : <span className="text-muted"> · {colors.length} pilihan</span>}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {colors.map((c, i) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={c === color}
-                onClick={() => setColor(c)}
-                onPointerEnter={() => setPeek(c)}
-                onFocus={() => setPeek(c)}
-                className={`flex h-11 items-center gap-2 rounded-full border border-line px-4 text-sm transition-colors duration-300 hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-ivory ${colorInStock(c) ? "" : "text-muted line-through"}`}
-              >
-                {showDots && <span aria-hidden className="size-3.5 rounded-full ring-1 ring-ink/15" style={{ backgroundColor: swatches[i] ?? undefined }} />}
-                {c}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      <ColorSelector product={product} colorSwatches={colorSwatches} variant="desktop" liveStock={live} />
 
       <fieldset className="mt-6">
         <legend className="mb-2.5 flex w-full justify-between text-sm">

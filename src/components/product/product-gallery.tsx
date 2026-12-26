@@ -6,7 +6,7 @@ import { canOptimize } from "@/lib/image-src";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useProductSelection } from "./product-selection";
 
-const STAGE_SIZES = "(max-width: 1024px) 100vw, 55vw";
+const STAGE_SIZES = "(max-width: 767px) 100vw, 55vw";
 
 /**
  * Galeri produk. Slide pertama mengikuti warna yang dipilih; sisanya sesuai urutan foto di Tokol.

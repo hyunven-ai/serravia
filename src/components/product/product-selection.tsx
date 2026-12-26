@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { attr, type Product } from "@/lib/types";
 
 type Selection = {
@@ -36,6 +36,14 @@ function initialColor(product: Product): string | null {
 export function ProductSelectionProvider({ product, children }: { product: Product; children: React.ReactNode }) {
   const [color, setColor] = useState<string | null>(() => initialColor(product));
   const [peek, setPeek] = useState<string | null>(null);
+
+  // Pastikan halaman produk selalu mulai dari paling atas setelah Suspense selesai dimuat.
+  useEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [product.id]);
+
   const value = useMemo(
     () => ({ color, setColor, setPeek, colorPhoto: photoOf(product, color), peekPhoto: photoOf(product, peek) }),
     [product, color, peek],
