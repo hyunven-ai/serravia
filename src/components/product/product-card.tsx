@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRef } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { priceDisplay } from "@/lib/pricing";
-import { resolveColorSwatch, sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
+import { sortColors, sortSizes, type TaxonomyColor } from "@/lib/taxonomy-shared";
 import { attr, type Product } from "@/lib/types";
 import { canOptimize } from "@/lib/image-src";
+import { ColorDot } from "./color-dot";
 import { PriceTag } from "./price-tag";
 import { WishlistButton } from "./wishlist-button";
 
@@ -36,9 +37,6 @@ export function ProductCard({
   );
   const rawColors = [...new Set(product.variants.map((v) => attr(v, "Warna")).filter(Boolean))] as string[];
   const colors = sortColors(rawColors, colorSwatches);
-  const dotColors = colors
-    .map((c) => ({ value: c, ...resolveColorSwatch(c, colorSwatches) }))
-    .filter((c): c is { value: string; hex: string; label: string; family: string | null; position: number } => Boolean(c.hex));
   const [img1, img2] = product.images;
   const topBadge = product.totalAvailable === 0 ? "Habis" : product.badges[0];
 
@@ -123,19 +121,19 @@ export function ProductCard({
         <p className="mt-0.5 text-[14px] font-medium text-ink">
           <PriceTag value={priceDisplay(product)} />
         </p>
-        {dotColors.length > 0 && (
-          <div className="mt-1.5 flex items-center gap-1.5" aria-label={`${dotColors.length} pilihan warna`}>
-            {dotColors.slice(0, 4).map((c) => (
-              <span
-                key={c.value}
-                title={c.label}
-                className="size-3 rounded-full border border-ink/15"
-                style={{ backgroundColor: c.hex }}
-              />
+        {colors.length > 0 && (
+          <div className="mt-1.5 flex items-center gap-1.5" aria-label={`${colors.length} pilihan warna`}>
+            {colors.slice(0, 4).map((c) => (
+              <span key={c} title={c}>
+                <ColorDot
+                  name={c}
+                  photo={product.variants.find((v) => attr(v, "Warna") === c && v.imageUrl)?.imageUrl}
+                  colorSwatches={colorSwatches}
+                  className="size-3 text-[7px]"
+                />
+              </span>
             ))}
-            {dotColors.length > 4 && (
-              <span className="text-[11px] text-muted">+{dotColors.length - 4}</span>
-            )}
+            {colors.length > 4 && <span className="text-[11px] text-muted">+{colors.length - 4}</span>}
           </div>
         )}
       </div>
